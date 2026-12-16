@@ -81,7 +81,7 @@ First screen: *Start fresh* or *Restore from a backup*.
 
 **Quick start (the only things asked up front, one per screen, back always works):**
 1. **Me:** height, birth year, sex (the calorie formula needs it), current weight, how active I am outside training.
-2. **My gym:** cage with safety bars yes/no, pull-up bar yes/no, bench none/flat/adjustable, barbell weight, number of **pairs** of each plate, dumbbells (fixed pairs, or adjustable with min, max and step), bands with name and light/medium/heavy. Preset a 20 kg bar and common plates, so I only correct what's different, and let me finish the details later.
+2. **My gym:** cage with safety bars yes/no, pull-up bar yes/no, bench none/flat/adjustable, barbell weight, number of **pairs** of each plate, dumbbells (fixed pairs, or adjustable with min, max and step), bands with name and light/medium/heavy. Preset a 20 kg bar and my plates (one pair each of 15, 10, 5, 2.5 and 1.25 kg), so I only correct what's different, and let me finish the details later.
 3. **Training:** when I last trained regularly (under 4 weeks, 4–8 weeks, 2–6 months, longer), which days and roughly what time I'd like to train, usual session length.
 4. **Does anything hurt right now, or is there an old injury to respect?** Body area and what triggers it. "No" is one tap.
 
@@ -465,7 +465,7 @@ Plain words in the app, gym terms only behind a small "?":
 
 ### 10.6 Look
 
-**"Logbook"** (chosen on 16 December 2026 instead of the Japan Quest look, so the app has a look of its own; see `docs/mockups.html`): a printed training log. Black ink on off-white paper, white on near-black at night. Ruled lines and numbered sections instead of cards. Numbers, labels, tabs and buttons in IBM Plex Mono, text and titles in IBM Plex Sans. Square corners, no shadows, no decorative icons. One loud colour, signal orange, always as a fill with black text on it. Plates are drawn in the colours of my own plates (set in my gym; competition colours to start). Icon: a black barbell drawing on signal orange. Dark mode from the start, since I may train in the evening. Workout screen: very large numbers, high contrast, touch targets of at least 56 dp, 48 dp elsewhere. A short vibration confirms a logged set or meal. App text in English. Metric only, 24-hour clock, weeks start Monday.
+**"Logbook"** (chosen on 16 December 2026 instead of the Japan Quest look, so the app has a look of its own; see `docs/mockups.html`): a printed training log. Black ink on off-white paper, white on near-black at night. Ruled lines and numbered sections instead of cards. Numbers, labels, tabs and buttons in IBM Plex Mono, text and titles in IBM Plex Sans. Square corners, no shadows, no decorative icons. One loud colour, signal orange, always as a fill with black text on it. Plates are drawn in the colours of my own plates: 15 kg yellow, 10 kg green, 5 kg red, 2.5 kg blue, 1.25 kg black (changeable in my gym). Orange marks only the one next thing on a screen; other confirmations are solid ink. Icon: a black barbell drawing on signal orange. Dark mode from the start, since I may train in the evening. Workout screen: very large numbers, high contrast, touch targets of at least 56 dp, 48 dp elsewhere. A short vibration confirms a logged set or meal. App text in English. Metric only, 24-hour clock, weeks start Monday.
 
 ---
 

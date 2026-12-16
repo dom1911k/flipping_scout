@@ -62,7 +62,7 @@ export function Toasts() {
             setT(null);
             void u();
           }}
-          className="label min-h-11 px-3 text-accent active:bg-bg/15"
+          className="label min-h-11 px-3 text-bg underline decoration-accent decoration-2 underline-offset-4 active:bg-bg/15"
         >
           Undo
         </button>

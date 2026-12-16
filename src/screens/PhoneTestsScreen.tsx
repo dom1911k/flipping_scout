@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Check, Copy, TriangleAlert } from 'lucide-react';
 import type { Nav } from '../App';
-import { Box, Button, Screen, Section } from '../components/ui';
+import { Box, Button, Num, Screen, Section } from '../components/ui';
 import { toast } from '../components/Toast';
 import { NAMES, readLabel, wordsOf, type LabelReading, type Nutrient } from '../engine/label';
 import { PHONE_TEST_TIMER_S, REST_EXTEND_S } from '../engine/tuning';
@@ -106,7 +106,7 @@ function TimerTest({ report }: { report: (s: string) => void }) {
         <Box>
           <p>Rack shows the rest timer as a notification, so you see it on the lock screen and can add 30 s or skip from there.</p>
           <div className="mt-3 flex gap-2">
-            <Button className="flex-1" onClick={() => void start(true)}>
+            <Button kind="solid" className="flex-1" onClick={() => void start(true)}>
               Allow and start
             </Button>
             <Button kind="outline" className="flex-1" onClick={() => void start(false)}>
@@ -117,7 +117,7 @@ function TimerTest({ report }: { report: (s: string) => void }) {
       )}
       {t?.running ? (
         <div className="border-y-2 border-ink py-4 text-center">
-          <div className="tabular font-mono text-[88px] leading-none font-medium tracking-[-0.05em]">{mmss(t.endAt - now)}</div>
+          <Num className="block text-[88px] leading-none font-medium tracking-[-0.05em]">{mmss(t.endAt - now)}</Num>
           <p className="mt-2 text-[15px] text-ink-soft">Lock the phone now and put it down.</p>
           <div className="mt-3 flex gap-2">
             <Button big kind="outline" className="flex-1 normal-case" onClick={() => void Rack.extendTimer({ seconds: REST_EXTEND_S }).then(setT)}>
@@ -130,7 +130,7 @@ function TimerTest({ report }: { report: (s: string) => void }) {
         </div>
       ) : (
         !asking && (
-          <Button big className="w-full" disabled={!isNative && !demo} onClick={() => void tapStart()}>
+          <Button big kind="solid" className="w-full" disabled={!isNative && !demo} onClick={() => void tapStart()}>
             Start 3-minute timer
           </Button>
         )
@@ -188,7 +188,7 @@ function ScanTest({ report }: { report: (s: string) => void }) {
           </Button>
         </Box>
       )}
-      <Button big className="w-full" disabled={!isNative && !demo} onClick={() => void scan()}>
+      <Button big kind="solid" className="w-full" disabled={!isNative && !demo} onClick={() => void scan()}>
         Scan a barcode
       </Button>
       {res?.value && (
@@ -246,7 +246,7 @@ function LabelTest({ report }: { report: (s: string) => void }) {
         the numbers below against the pack.
       </p>
       {!isNative && !demo && ONLY_PHONE}
-      <Button big className="w-full" disabled={!isNative && !demo} onClick={() => void shoot()}>
+      <Button big kind="solid" className="w-full" disabled={!isNative && !demo} onClick={() => void shoot()}>
         Photograph a label
       </Button>
       {err && <p className="text-[15px] text-ink">{err}. Try again with more light.</p>}
