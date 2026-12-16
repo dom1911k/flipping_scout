@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The same paper, ink and teal as the app (src/index.css). -->
+    <color name="paper">#F3EEE5</color>
+    <color name="ink">#211F1B</color>
+    <color name="accent">#1F5C55</color>
+    <color name="colorPrimary">#1F5C55</color>
+    <color name="colorPrimaryDark">#211F1B</color>
+    <color name="colorAccent">#1F5C55</color>
+    <!-- The launcher icon keeps its colours in dark mode. -->
+    <color name="icon_paper">#F3EEE5</color>
+    <color name="icon_teal">#1F5C55</color>
+</resources>

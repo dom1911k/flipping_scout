@@ -1,0 +1,125 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/plus-jakarta-sans';
+@import '@fontsource-variable/fraunces';
+
+/*
+ * Rack's look: warm paper, ink text, one deep teal accent. The same names hold in dark mode
+ * (html.dark), so every screen follows without its own dark rules.
+ *
+ * Meaning is never carried by colour alone: every coloured state also has a word or an arrow.
+ * There is no red for food or weight anywhere. `danger` is only for deleting things and for
+ * the pain rules that say "stop".
+ */
+@theme {
+  --color-bg: #f3eee5;
+  --color-card: #fbf8f2;
+  --color-line: #e1d8c8;
+  --color-ink: #211f1b;
+  --color-ink-soft: #57514a;
+  --color-ink-faint: #7f786c;
+  --color-accent: #1f5c55;
+  --color-accent-soft: #dce8e3;
+  --color-on-accent: #fbf8f2;
+  /* "Have a look": safety bars, a hint. Never alarming. */
+  --color-warn: #8f5a0a;
+  --color-warn-soft: #f3e4c8;
+  --color-danger: #9b4434;
+  /* Fixed in both modes: dim overlays behind sheets. */
+  --color-scrim: #12100e;
+
+  --font-sans: 'Plus Jakarta Sans Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Fraunces Variable', Georgia, serif;
+}
+
+html.dark {
+  --color-bg: #181614;
+  --color-card: #221f1b;
+  --color-line: #36312a;
+  --color-ink: #f1eadd;
+  --color-ink-soft: #cbc2b2;
+  --color-ink-faint: #9a917f;
+  --color-accent: #7fc4b6;
+  --color-accent-soft: #203632;
+  --color-on-accent: #10201d;
+  --color-warn: #e2b25a;
+  --color-warn-soft: #3a2f1c;
+  --color-danger: #e0907e;
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+  @apply bg-bg text-ink antialiased;
+  font-family: var(--font-sans);
+  font-weight: 450;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 560;
+  letter-spacing: -0.01em;
+}
+
+/* Numbers that change (weights, reps, timers) keep their width. */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.fade-in {
+  animation: fade-in 160ms ease-out;
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.pt-safe {
+  padding-top: max(env(safe-area-inset-top), 12px);
+}
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Loading blocks: invisible for the first 150 ms, then a slow breath. */
+.skeleton {
+  animation:
+    skeleton-in 200ms ease-out 150ms both,
+    skeleton-breathe 1.6s ease-in-out 350ms infinite;
+}
+@keyframes skeleton-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes skeleton-breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton,
+  .fade-in {
+    animation: none;
+  }
+}

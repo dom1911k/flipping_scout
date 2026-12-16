@@ -1,0 +1,26 @@
+node_modules
+dist
+.DS_Store
+coverage
+.cache
+*.tsbuildinfo
+
+# Android build outputs
+android/app/build
+android/build
+android/.gradle
+android/.kotlin
+android/local.properties
+android/app/release
+android/capacitor-cordova-android-plugins/build
+android/.idea
+
+# Never commit: signing keys, exports, backups, photos, API keys. Personal data stays on the phone.
+*.keystore
+*.jks
+keystore-base64.txt
+signing/
+rack-backup-*.json
+rack-*.zip
+*.env
+.env*
