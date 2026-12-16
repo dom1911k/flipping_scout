@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Check, Copy, HardDrive, ScanBarcode, ScanText, Timer, TriangleAlert } from 'lucide-react';
+import { Check, Copy, TriangleAlert } from 'lucide-react';
 import type { Nav } from '../App';
-import { Button, Card, Screen } from '../components/ui';
+import { Box, Button, Screen, Section } from '../components/ui';
 import { toast } from '../components/Toast';
 import { NAMES, readLabel, wordsOf, type LabelReading, type Nutrient } from '../engine/label';
 import { PHONE_TEST_TIMER_S, REST_EXTEND_S } from '../engine/tuning';
@@ -25,25 +25,21 @@ const secs = (ms: number) => `${(Math.abs(ms) / 1000).toFixed(1)} s`;
 function Mark({ ok, children }: { ok: boolean; children: ReactNode }) {
   return (
     <li className="flex items-start gap-2 text-[15px] leading-snug">
-      {ok ? <Check size={18} className="mt-0.5 shrink-0 text-accent" aria-label="good" /> : <TriangleAlert size={18} className="mt-0.5 shrink-0 text-warn" aria-label="look" />}
+      {ok ? <Check size={18} strokeWidth={2.2} className="mt-0.5 shrink-0 text-ink" aria-label="good" /> : <TriangleAlert size={18} strokeWidth={2} className="mt-0.5 shrink-0 text-warn" aria-label="look" />}
       <span>{children}</span>
     </li>
   );
 }
 
-function TestCard({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) {
+function TestCard({ n, title, children }: { n: string; title: string; children: ReactNode }) {
   return (
-    <Card>
-      <div className="flex items-center gap-3">
-        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-soft text-accent">{icon}</span>
-        <h2 className="flex-1 text-[20px]">{title}</h2>
-      </div>
-      <div className="mt-3 space-y-3">{children}</div>
-    </Card>
+    <Section n={n} label={title}>
+      {children}
+    </Section>
   );
 }
 
-const ONLY_PHONE = <p className="text-[14px] text-ink-faint">Only works on the phone, not in this browser preview.</p>;
+const ONLY_PHONE = <p className="text-[14px] text-ink-soft">Only works on the phone, not in this browser preview.</p>;
 
 // ---- 1. Rest timer ----
 
@@ -98,8 +94,8 @@ function TimerTest({ report }: { report: (s: string) => void }) {
   };
 
   return (
-    <TestCard icon={<Timer size={22} />} title="Rest timer, screen off">
-      <ol className="list-decimal space-y-1 pl-5 text-[15px] leading-relaxed text-ink-soft">
+    <TestCard n="01" title="Rest timer, screen off">
+      <ol className="list-decimal space-y-1 pl-5 text-[16px] leading-relaxed marker:font-mono marker:text-ink-soft">
         <li>Play some music.</li>
         <li>Tap Start, then lock the phone and put it down.</li>
         <li>After 3 minutes it should vibrate and chime, and the music should only dip, not stop.</li>
@@ -107,10 +103,8 @@ function TimerTest({ report }: { report: (s: string) => void }) {
       </ol>
       {!isNative && !demo && ONLY_PHONE}
       {asking && (
-        <div className="rounded-xl bg-accent-soft p-3">
-          <p className="text-[15px] leading-relaxed">
-            Rack shows the rest timer as a notification, so you see it on the lock screen and can add 30 s or skip from there.
-          </p>
+        <Box>
+          <p>Rack shows the rest timer as a notification, so you see it on the lock screen and can add 30 s or skip from there.</p>
           <div className="mt-3 flex gap-2">
             <Button className="flex-1" onClick={() => void start(true)}>
               Allow and start
@@ -119,14 +113,14 @@ function TimerTest({ report }: { report: (s: string) => void }) {
               Start without
             </Button>
           </div>
-        </div>
+        </Box>
       )}
       {t?.running ? (
-        <div className="rounded-xl border border-line p-4 text-center">
-          <div className="tabular font-display text-[56px] leading-none">{mmss(t.endAt - now)}</div>
+        <div className="border-y-2 border-ink py-4 text-center">
+          <div className="tabular font-mono text-[88px] leading-none font-medium tracking-[-0.05em]">{mmss(t.endAt - now)}</div>
           <p className="mt-2 text-[15px] text-ink-soft">Lock the phone now and put it down.</p>
           <div className="mt-3 flex gap-2">
-            <Button big kind="outline" className="flex-1" onClick={() => void Rack.extendTimer({ seconds: REST_EXTEND_S }).then(setT)}>
+            <Button big kind="outline" className="flex-1 normal-case" onClick={() => void Rack.extendTimer({ seconds: REST_EXTEND_S }).then(setT)}>
               +{REST_EXTEND_S} s
             </Button>
             <Button big kind="outline" className="flex-1" onClick={() => void Rack.skipTimer().then(setT)}>
@@ -143,7 +137,7 @@ function TimerTest({ report }: { report: (s: string) => void }) {
       )}
       {verdict && !t?.running && (
         <div>
-          <p className="mb-1 text-[14px] font-semibold text-ink-soft">Last time it rang{demo ? ' (example)' : ''}:</p>
+          <p className="label mb-2 text-ink-soft">Last time it rang{demo ? ' · example' : ''}</p>
           <ul className="space-y-1">
             {verdict.lines.map(([ok, text]) => (
               <Mark key={text} ok={ok}>
@@ -183,16 +177,16 @@ function ScanTest({ report }: { report: (s: string) => void }) {
   };
 
   return (
-    <TestCard icon={<ScanBarcode size={22} />} title="Barcode scanner">
-      <p className="text-[15px] leading-relaxed text-ink-soft">Scan any pack in the kitchen. The camera should open straight away, without asking for permission.</p>
+    <TestCard n="02" title="Barcode scanner">
+      <p className="text-[16px] leading-relaxed">Scan any pack in the kitchen. The camera should open straight away, without asking for permission.</p>
       {!isNative && !demo && ONLY_PHONE}
       {ready === false && (
-        <div className="rounded-xl bg-warn-soft p-3 text-[15px] leading-relaxed">
+        <Box warn>
           Google Play services is still fetching the scanner. It started when Rack was installed and usually takes a minute on Wi-Fi.
           <Button kind="quiet" className="mt-1 -ml-4" onClick={() => void Rack.prepareScanner().then(() => toast('Downloading. Try again in a minute.', 3000))}>
             Fetch it now
           </Button>
-        </div>
+        </Box>
       )}
       <Button big className="w-full" disabled={!isNative && !demo} onClick={() => void scan()}>
         Scan a barcode
@@ -200,7 +194,7 @@ function ScanTest({ report }: { report: (s: string) => void }) {
       {res?.value && (
         <ul className="space-y-1">
           <Mark ok>
-            Read <b className="tabular">{res.value}</b> ({res.format?.replace('_', '-')})
+            Read <b className="font-mono font-semibold">{res.value}</b> ({res.format?.replace('_', '-')})
           </Mark>
           <Mark ok={(res.ms ?? 0) < 6000}>{secs(res.ms ?? 0)} from tap to result, including aiming</Mark>
         </ul>
@@ -246,8 +240,8 @@ function LabelTest({ report }: { report: (s: string) => void }) {
   };
 
   return (
-    <TestCard icon={<ScanText size={22} />} title="Read a nutrition label">
-      <p className="text-[15px] leading-relaxed text-ink-soft">
+    <TestCard n="03" title="Read a nutrition label">
+      <p className="text-[16px] leading-relaxed">
         Photograph the nutrition table on a German pack: hold the phone straight and let the table fill most of the photo. Then check
         the numbers below against the pack.
       </p>
@@ -258,15 +252,15 @@ function LabelTest({ report }: { report: (s: string) => void }) {
       {err && <p className="text-[15px] text-ink">{err}. Try again with more light.</p>}
       {reading && (
         <div>
-          <p className="mb-2 text-[14px] font-semibold text-ink-soft">
-            Per 100 g{reading.column === 'first column' ? ' (from the first column; no heading found)' : ''}
-            {demo ? ' (example)' : ''}:
+          <p className="label mb-2 text-ink-soft">
+            Per 100 g{reading.column === 'first column' ? ' · first column, no heading found' : ''}
+            {demo ? ' · example' : ''}
           </p>
-          <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-[15px]">
+          <dl className="grid grid-cols-2 gap-x-5 border-t-2 border-ink text-[15px]">
             {ORDER.map((k) => (
-              <div key={k} className={`flex justify-between border-b border-line py-1 ${k === 'kcal' || k === 'protein' ? 'font-semibold' : ''}`}>
+              <div key={k} className={`flex justify-between border-b border-rule py-1.5 ${k === 'kcal' || k === 'protein' ? 'font-semibold' : ''}`}>
                 <dt>{NAMES[k]}</dt>
-                <dd className="tabular">{reading.values[k] === undefined ? '–' : `${reading.values[k]}${k === 'kcal' ? '' : ' g'}`}</dd>
+                <dd className="font-mono">{reading.values[k] === undefined ? '–' : `${reading.values[k]}${k === 'kcal' ? '' : ' g'}`}</dd>
               </div>
             ))}
           </dl>
@@ -284,7 +278,7 @@ function LabelTest({ report }: { report: (s: string) => void }) {
               <Button kind="quiet" className="-ml-4" onClick={() => setShowRaw((x) => !x)}>
                 {showRaw ? 'Hide' : 'Show'} what the phone read
               </Button>
-              {showRaw && <pre className="max-h-64 overflow-auto rounded-xl bg-bg p-3 text-[12px] leading-snug whitespace-pre-wrap">{lines.map((l) => l.text).join('\n')}</pre>}
+              {showRaw && <pre className="max-h-64 overflow-auto bg-fill p-3 font-mono text-[12px] leading-snug whitespace-pre-wrap">{lines.map((l) => l.text).join('\n')}</pre>}
             </>
           )}
         </div>
@@ -307,14 +301,13 @@ function StorageCard({ report }: { report: (s: string) => void }) {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   if (kept === null) return null;
   return (
-    <Card>
+    <Section label="Storage">
       <div className="flex items-start gap-3">
-        <HardDrive size={22} className="mt-0.5 text-accent" />
-        <p className="flex-1 text-[15px] leading-relaxed">
+        <p className="flex-1 text-[16px] leading-relaxed">
           {kept ? 'Android keeps Rack’s data permanently. It is only removed if you uninstall the app or clear its data.' : 'Android hasn’t confirmed it keeps Rack’s data permanently. The daily backup covers this; tell me if you see this on the phone.'}
         </p>
       </div>
-    </Card>
+    </Section>
   );
 }
 
@@ -339,9 +332,11 @@ export function PhoneTestsScreen({ nav }: { nav: Nav }) {
       <ScanTest report={report('scan')} />
       <LabelTest report={report('label')} />
       <StorageCard report={report('storage')} />
-      <Button kind="outline" className="w-full" onClick={() => void copy()}>
-        <Copy size={18} /> Copy all results
-      </Button>
+      <Section>
+        <Button kind="outline" className="w-full" onClick={() => void copy()}>
+          <Copy size={18} strokeWidth={1.8} /> Copy all results
+        </Button>
+      </Section>
     </Screen>
   );
 }

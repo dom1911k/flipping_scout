@@ -1,14 +1,14 @@
-import { FlaskConical } from 'lucide-react';
 import type { Nav } from '../App';
 import { Gear } from '../components/Gear';
-import { Button, Card, Screen } from '../components/ui';
+import { Button, Screen, Section } from '../components/ui';
 import { UpdateNotice } from '../components/Updates';
 import { afterMidnight, dayKey } from '../lib/day';
 
-const LONG_DAY = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+const SHORT_DAY = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
 
+/** "Wed 16 Dec", or "Wed 16 Dec · after midnight" between midnight and 04:00 (the day before still counts). */
 export function todayLabel(now = Date.now()) {
-  const label = LONG_DAY.format(new Date(`${dayKey(now)}T12:00`));
+  const label = SHORT_DAY.format(new Date(`${dayKey(now)}T12:00`)).replace(',', '');
   return afterMidnight(now) ? `${label} · after midnight` : label;
 }
 
@@ -18,24 +18,22 @@ export function todayLabel(now = Date.now()) {
  */
 export function TodayScreen({ nav }: { nav: Nav }) {
   return (
-    <Screen title="Today" subtitle={todayLabel()} right={<Gear nav={nav} />}>
+    <Screen title="Today" meta={todayLabel()} right={<Gear nav={nav} />}>
       <UpdateNotice />
-      <Card className="px-5 py-6">
-        <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-soft text-accent">
-          <FlaskConical size={24} />
-        </div>
-        <h2 className="text-[22px] leading-snug">Next: three quick tests on your phone</h2>
-        <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">
-          Before any training is built on it, check that the rest timer rings with the screen off, the barcode scanner opens, and
-          a nutrition label can be read. About 10 minutes, most of it waiting for the timer.
+      <Section n="01" label="Phone tests" right="about 10 min">
+        <p className="text-[18px] leading-snug">
+          Three quick tests before any training is built on them: the rest timer with the screen off, the barcode scanner, and reading
+          a nutrition label.
         </p>
-        <Button big className="mt-4 w-full" onClick={() => nav.open('phoneTests')}>
+        <Button big className="w-full" onClick={() => nav.open('phoneTests')}>
           Start the phone tests
         </Button>
-      </Card>
-      <p className="px-1 text-[14px] leading-relaxed text-ink-faint">
-        Your first workout comes with the next version: a short quick start, then straight into Upper A.
-      </p>
+      </Section>
+      <Section n="02" label="Then">
+        <p className="text-[16px] leading-relaxed text-ink-soft">
+          Your first workout comes with the next version: a short quick start, then straight into Upper A.
+        </p>
+      </Section>
     </Screen>
   );
 }

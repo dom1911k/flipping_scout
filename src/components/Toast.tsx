@@ -49,7 +49,7 @@ export function Toasts() {
   return (
     <div
       role="status"
-      className={`fixed inset-x-0 z-50 mx-auto flex w-fit max-w-[92%] items-center gap-1 rounded-full bg-ink/92 text-center text-[14px] text-bg shadow-sm transition-opacity duration-300 ${
+      className={`fixed inset-x-0 z-50 mx-auto flex w-fit max-w-[92%] items-center gap-1 bg-ink text-center text-[15px] text-bg transition-opacity duration-300 ${
         t.undo ? 'py-1 pr-1 pl-4' : 'pointer-events-none px-4 py-2'
       } ${fading ? 'opacity-0' : 'opacity-100'}`}
       style={{ bottom: 'calc(5.5rem + env(safe-area-inset-bottom))' }}
@@ -62,7 +62,7 @@ export function Toasts() {
             setT(null);
             void u();
           }}
-          className="min-h-11 rounded-full px-3 text-[14px] font-bold text-accent-soft active:bg-bg/15"
+          className="label min-h-11 px-3 text-accent active:bg-bg/15"
         >
           Undo
         </button>

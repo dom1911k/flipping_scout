@@ -1,6 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { Copy, Home } from 'lucide-react';
-import { Button, Card } from './ui';
+import { Button, Section } from './ui';
 
 const shortStack = (s: string | undefined, lines = 8) => (s ?? '').split('\n').slice(0, lines).join('\n');
 
@@ -54,22 +54,22 @@ export class ErrorBoundary extends Component<Props, { error: Error | null; compo
   render() {
     if (!this.state.error) return this.props.children;
     return (
-      <div className="mx-auto max-w-xl px-4 pt-safe pb-28">
-        <Card className="mt-8 space-y-3">
-          <h2 className="text-[22px]">This screen hit a problem</h2>
-          <p className="text-[15px] text-ink-soft">
+      <div className="mx-auto max-w-xl px-[18px] pt-safe pb-28">
+        <Section label="Problem" className="mt-8 border-t-2 border-ink">
+          <h2 className="text-[26px] leading-tight">This screen hit a problem</h2>
+          <p className="text-[16px] leading-relaxed text-ink-soft">
             Nothing you saved is lost. Go back to Today and carry on. If it happens again, tap Copy details and paste them into a
             chat with Claude.
           </p>
-          <div className="flex gap-2">
-            <Button className="flex-1" onClick={this.props.onHome}>
+          <div className="flex flex-col gap-2">
+            <Button onClick={this.props.onHome}>
               <Home size={18} /> Back to Today
             </Button>
-            <Button kind="outline" className="flex-1" onClick={() => void copy(this.details()).then((ok) => this.setState({ copied: ok }))}>
+            <Button kind="outline" onClick={() => void copy(this.details()).then((ok) => this.setState({ copied: ok }))}>
               <Copy size={18} /> {this.state.copied ? 'Copied' : 'Copy details'}
             </Button>
           </div>
-        </Card>
+        </Section>
       </div>
     );
   }

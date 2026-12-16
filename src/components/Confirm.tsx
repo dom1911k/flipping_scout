@@ -47,15 +47,15 @@ export function ConfirmHost() {
   if (!q) return null;
   return (
     <Sheet title={q.title} onClose={() => answer(false)}>
-      {q.text && <div className="text-[15px] leading-relaxed text-ink-soft">{q.text}</div>}
+      {q.text && <div className="text-[16px] leading-relaxed text-ink-soft">{q.text}</div>}
       <div className="flex gap-2">
         <Button className="flex-1" onClick={() => answer(false)}>
           {q.cancel ?? 'Cancel'}
         </Button>
         <button
           onClick={() => answer(true)}
-          className={`inline-flex min-h-12 flex-1 items-center justify-center rounded-xl border px-4 text-[15px] font-semibold ${
-            q.danger ? 'border-danger/45 text-danger active:bg-danger/10' : 'border-accent/45 text-accent active:bg-accent-soft'
+          className={`inline-flex min-h-13 flex-1 items-center justify-center border-[1.5px] px-4 font-mono text-[13.5px] font-semibold tracking-[0.08em] uppercase active:bg-fill ${
+            q.danger ? 'border-danger text-danger' : 'border-ink text-ink'
           }`}
         >
           {q.action}

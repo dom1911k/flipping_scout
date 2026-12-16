@@ -7,9 +7,9 @@ export function Gear({ nav }: { nav: Nav }) {
     <button
       onClick={() => nav.open('settings')}
       aria-label="Settings"
-      className="-mr-2 flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-ink-soft active:bg-line/60"
+      className="-mr-3 flex h-12 w-12 shrink-0 items-center justify-center text-ink active:bg-fill"
     >
-      <Settings size={23} />
+      <Settings size={23} strokeWidth={1.5} />
     </button>
   );
 }

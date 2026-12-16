@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { App as CapApp } from '@capacitor/app';
-import { Download } from 'lucide-react';
-import { Button, Card } from './ui';
+import { Button, Section } from './ui';
 import { autoCheck, checkForUpdate, currentVersion, installUpdate, skipVersion, updatesSupported, type UpdateInfo } from '../lib/update';
 
 /** Download and install one available update. */
@@ -28,12 +27,13 @@ function UpdateBody({ u, onClose }: { u: UpdateInfo; onClose: () => void }) {
   };
 
   return (
-    <div className="mt-3 space-y-3">
-      <p className="text-[15px] text-ink-soft">
-        Version <b className="text-ink">{u.version}</b> is ready (you have {u.current}), {(u.size / 1e6).toFixed(1)} MB.
+    <div className="space-y-3">
+      <p className="text-[16px] leading-snug">
+        Version <b className="font-mono font-semibold">{u.version}</b> is ready (you have <span className="font-mono">{u.current}</span>),{' '}
+        <span className="font-mono">{(u.size / 1e6).toFixed(1)} MB</span>.
       </p>
       {progress !== null && (
-        <div className="h-2 overflow-hidden rounded-full bg-line" role="progressbar" aria-valuenow={Math.round(progress * 100)}>
+        <div className="h-1.5 overflow-hidden bg-fill" role="progressbar" aria-valuenow={Math.round(progress * 100)}>
           <div className="h-full bg-accent transition-all" style={{ width: `${Math.round(progress * 100)}%` }} />
         </div>
       )}
@@ -72,23 +72,16 @@ export function UpdateCard() {
   };
 
   return (
-    <Card>
-      <div className="flex items-center gap-3">
-        <Download size={22} className="text-accent" />
-        <div className="flex-1">
-          <div className="text-[16px] font-semibold">App updates</div>
-          <div className="text-[14px] text-ink-soft">{version === 'web' ? 'Browser preview' : `Version ${version}`}</div>
-        </div>
-        {updatesSupported() && (
-          <Button kind="outline" onClick={() => void check()} disabled={state === 'checking'}>
-            {state === 'checking' ? 'Checking…' : 'Check'}
-          </Button>
-        )}
-      </div>
-      {state === 'none' && <p className="mt-2 text-[14px] text-ink-soft">This is the newest version.</p>}
-      {state === 'error' && <p className="mt-2 text-[14px] text-ink-soft">Couldn’t reach GitHub. Check the internet connection and tap Check again.</p>}
+    <Section label="App updates" right={version === 'web' ? 'browser preview' : version && `v${version}`}>
+      {updatesSupported() && !update && (
+        <Button kind="outline" className="w-full" onClick={() => void check()} disabled={state === 'checking'}>
+          {state === 'checking' ? 'Checking…' : 'Check for an update'}
+        </Button>
+      )}
+      {state === 'none' && <p className="text-[15px] text-ink-soft">This is the newest version.</p>}
+      {state === 'error' && <p className="text-[15px] text-ink-soft">Couldn’t reach GitHub. Check the internet connection and try again.</p>}
       {update && <UpdateBody u={update} onClose={() => setUpdate(null)} />}
-    </Card>
+    </Section>
   );
 }
 
@@ -107,21 +100,18 @@ export function UpdateNotice() {
 
   if (!update) return null;
   return (
-    <Card>
-      <div className="flex items-center gap-3">
-        <Download size={22} className="text-accent" />
-        <h3 className="flex-1 text-[17px]">A new version is ready</h3>
-      </div>
+    <Section label="New version">
       <UpdateBody u={update} onClose={() => setUpdate(null)} />
-      <button
-        className="mt-2 min-h-12 w-full text-[14px] text-ink-faint"
+      <Button
+        kind="quiet"
+        className="w-full"
         onClick={() => {
           skipVersion(update.version);
           setUpdate(null);
         }}
       >
         Skip this version
-      </button>
-    </Card>
+      </Button>
+    </Section>
   );
 }

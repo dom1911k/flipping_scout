@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { FileUp, RotateCcw, Send, ShieldCheck } from 'lucide-react';
+import { FileUp, RotateCcw, Send } from 'lucide-react';
 import type { Nav } from '../App';
 import { ask } from '../components/Confirm';
 import { toast } from '../components/Toast';
-import { Button, Card, Screen, SectionTitle } from '../components/ui';
+import { Box, Button, KV, Screen, Section } from '../components/ui';
 import { backupNow, outsideCopyText, whenText } from '../lib/autoBackup';
 import { backupFileName, exportAll, importAll, parseBackup, rowCount } from '../lib/backup';
 import { db, TABLES } from '../lib/db';
@@ -96,87 +96,6 @@ export function DataScreen({ nav }: { nav: Nav }) {
   const files = info?.files ?? [];
   return (
     <Screen title="Data and backup" onBack={nav.back}>
-      {msg && (
-        <Card className="border-warn/40 bg-warn-soft" >
-          <p role="alert" className="text-[15px] leading-relaxed text-ink">
-            {msg}
-          </p>
-        </Card>
-      )}
-
-      <Card>
-        <div className="flex items-start gap-3">
-          <ShieldCheck size={22} className="mt-0.5 text-accent" />
-          <div className="flex-1">
-            <h2 className="text-[19px]">Daily backup</h2>
-            <p className="mt-1 text-[15px] leading-relaxed text-ink-soft">
-              {isNative ? (
-                <>Every day to {info?.folder ?? 'Documents/Rack/Backups'}. The last 7 days are kept.</>
-              ) : (
-                <>On the phone, Rack backs up every day to Documents/Rack/Backups. Not in this browser preview.</>
-              )}
-            </p>
-            {isNative && (
-              <p className="mt-2 text-[15px]">
-                Last backup: <b>{info?.lastAt ? whenText(info.lastAt) : 'not yet'}</b>
-              </p>
-            )}
-            {info?.lastError && (
-              <p className="mt-2 text-[14px] leading-snug text-ink">
-                The last backup didn’t work ({info.lastError}). Tap Back up now to try again.
-              </p>
-            )}
-          </div>
-        </div>
-        {isNative && (
-          <Button kind="outline" className="mt-3 w-full" onClick={() => void backUp()} disabled={busy}>
-            Back up now
-          </Button>
-        )}
-      </Card>
-
-      <Card>
-        <div className="flex items-start gap-3">
-          <Send size={22} className="mt-0.5 text-accent" />
-          <div className="flex-1">
-            <h2 className="text-[19px]">A copy outside this phone</h2>
-            <p className="mt-1 text-[15px] leading-relaxed text-ink-soft">A backup that only exists on the phone is lost with the phone. Send one to Drive or by mail now and then.</p>
-            {isNative && (
-              <p className="mt-2 text-[15px]">
-                Last copy outside this phone: <b>{outsideCopyText(info?.lastSentAt ?? 0)}</b>
-              </p>
-            )}
-          </div>
-        </div>
-        <Button className="mt-3 w-full" onClick={() => void send()} disabled={busy}>
-          <Send size={18} /> Send backup
-        </Button>
-      </Card>
-
-      <SectionTitle>Restore</SectionTitle>
-      <p className="px-1 text-[15px] leading-relaxed text-ink-soft">
-        Replaces everything in Rack with a backup. On a new phone, choose the file from Documents/Rack/Backups or from where you sent
-        it.
-      </p>
-      {files.map((f) => (
-        <button
-          key={f.uri}
-          disabled={busy}
-          onClick={() => void run(async () => restore((await Rack.readFile({ uri: f.uri })).text))}
-          className="flex min-h-14 w-full items-center gap-3 rounded-2xl border border-line bg-card px-4 py-3 text-left active:bg-line/40"
-        >
-          <RotateCcw size={20} className="text-accent" />
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-[15px] font-semibold">{f.name}</span>
-            <span className="block text-[14px] text-ink-soft">
-              {whenText(f.at)} · {kb(f.bytes)}
-            </span>
-          </span>
-        </button>
-      ))}
-      <Button kind="outline" className="w-full" onClick={pick} disabled={busy}>
-        <FileUp size={18} /> Choose a backup file…
-      </Button>
       <input
         ref={fileInput}
         type="file"
@@ -188,6 +107,69 @@ export function DataScreen({ nav }: { nav: Nav }) {
           if (f) void f.text().then(restore);
         }}
       />
+      {msg && (
+        <Section>
+          <Box warn>
+            <p role="alert">{msg}</p>
+          </Box>
+        </Section>
+      )}
+
+      <Section n="01" label="Daily backup" right={isNative ? 'last 7 days kept' : undefined}>
+        {isNative ? (
+          <div>
+            <KV k="Folder">{info?.folder ?? 'Documents/Rack/Backups'}</KV>
+            <KV k="Last">{info?.lastAt ? whenText(info.lastAt) : 'not yet'}</KV>
+          </div>
+        ) : (
+          <p className="text-[16px] leading-relaxed text-ink-soft">On the phone, Rack backs up every day to Documents/Rack/Backups. Not in this browser preview.</p>
+        )}
+        {info?.lastError && (
+          <Box warn>The last backup didn’t work ({info.lastError}). Tap Back up now to try again.</Box>
+        )}
+        {isNative && (
+          <Button kind="outline" className="w-full" onClick={() => void backUp()} disabled={busy}>
+            Back up now
+          </Button>
+        )}
+      </Section>
+
+      <Section n="02" label="A copy outside this phone">
+        <p className="text-[16px] leading-relaxed text-ink-soft">A backup that only exists on the phone is lost with the phone. Send one to Drive or by mail now and then.</p>
+        {isNative && <KV k="Last copy">{outsideCopyText(info?.lastSentAt ?? 0)}</KV>}
+        <Button className="w-full" onClick={() => void send()} disabled={busy}>
+          <Send size={18} strokeWidth={1.8} /> Send backup
+        </Button>
+      </Section>
+
+      <Section n="03" label="Restore">
+        <p className="text-[16px] leading-relaxed text-ink-soft">
+          Replaces everything in Rack with a backup. On a new phone, choose the file from Documents/Rack/Backups or from where you sent it.
+        </p>
+        {files.length > 0 && (
+          <div className="border-t border-rule">
+            {files.map((f) => (
+              <button
+                key={f.uri}
+                disabled={busy}
+                onClick={() => void run(async () => restore((await Rack.readFile({ uri: f.uri })).text))}
+                className="flex min-h-14 w-full items-center gap-3 border-b border-rule py-2 text-left active:bg-fill"
+              >
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-mono text-[14px] font-medium">{f.name}</span>
+                  <span className="block text-[14px] text-ink-soft">
+                    {whenText(f.at)} · {kb(f.bytes)}
+                  </span>
+                </span>
+                <RotateCcw size={20} strokeWidth={1.6} />
+              </button>
+            ))}
+          </div>
+        )}
+        <Button kind="outline" className="w-full" onClick={pick} disabled={busy}>
+          <FileUp size={18} strokeWidth={1.8} /> Choose a backup file…
+        </Button>
+      </Section>
     </Screen>
   );
 }

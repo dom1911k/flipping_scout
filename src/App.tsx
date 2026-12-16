@@ -1,6 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { App as CapApp } from '@capacitor/app';
-import { ChartLine, Dumbbell, Sun, Utensils } from 'lucide-react';
 import { TodayScreen } from './screens/TodayScreen';
 import { TrainScreen } from './screens/TrainScreen';
 import { EatScreen } from './screens/EatScreen';
@@ -30,11 +29,12 @@ export interface Nav {
   tab: (t: Tab) => void;
 }
 
-const TABS: { id: Tab; label: string; Icon: typeof Sun }[] = [
-  { id: 'today', label: 'Today', Icon: Sun },
-  { id: 'train', label: 'Train', Icon: Dumbbell },
-  { id: 'eat', label: 'Eat', Icon: Utensils },
-  { id: 'progress', label: 'Progress', Icon: ChartLine },
+// Words only, like the tabs of a ring binder. The open one gets the orange marker.
+const TABS: { id: Tab; label: string }[] = [
+  { id: 'today', label: 'Today' },
+  { id: 'train', label: 'Train' },
+  { id: 'eat', label: 'Eat' },
+  { id: 'progress', label: 'Progress' },
 ];
 
 // Where each screen was scrolled to, so coming back from a page lands in the same spot.
@@ -126,22 +126,18 @@ export function App() {
       </main>
       <Toasts />
       <ConfirmHost />
-      <nav className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card/95 backdrop-blur">
+      <nav className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t-2 border-ink bg-bg">
         <div className="mx-auto flex max-w-xl">
-          {TABS.map(({ id, label, Icon }) => {
+          {TABS.map(({ id, label }) => {
             const active = tab === id && !page;
             return (
               <button
                 key={id}
                 onClick={() => nav.tab(id)}
                 aria-current={active ? 'page' : undefined}
-                className={`flex min-h-16 min-w-0 flex-1 flex-col items-center justify-center gap-1 text-[12px] font-semibold ${
-                  active ? 'text-accent' : 'text-ink-faint'
-                }`}
+                className={`label relative flex min-h-16 min-w-0 flex-1 items-center justify-center active:bg-fill ${active ? 'text-ink' : 'text-ink-soft'}`}
               >
-                <span className={`flex h-8 w-14 items-center justify-center rounded-full ${active ? 'bg-accent-soft' : ''}`}>
-                  <Icon size={22} strokeWidth={active ? 2.2 : 1.8} />
-                </span>
+                {active && <span className="absolute inset-x-[18%] -top-0.5 h-[5px] bg-accent" aria-hidden />}
                 <span className="max-w-full truncate px-0.5">{label}</span>
               </button>
             );

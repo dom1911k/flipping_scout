@@ -465,7 +465,7 @@ Plain words in the app, gym terms only behind a small "?":
 
 ### 10.6 Look
 
-Calm, warm, clear, close to Japan Quest (warm paper background, ink text, one accent colour, Plus Jakarta Sans, Fraunces for headings) but with its own accent and icon so I can tell the apps apart. Dark mode from the start, since I may train in the evening. Workout screen: very large numbers, high contrast, touch targets of at least 56 dp, 48 dp elsewhere. A short vibration confirms a logged set or meal. App text in English. Metric only, 24-hour clock, weeks start Monday.
+**"Logbook"** (chosen on 16 December 2026 instead of the Japan Quest look, so the app has a look of its own; see `docs/mockups.html`): a printed training log. Black ink on off-white paper, white on near-black at night. Ruled lines and numbered sections instead of cards. Numbers, labels, tabs and buttons in IBM Plex Mono, text and titles in IBM Plex Sans. Square corners, no shadows, no decorative icons. One loud colour, signal orange, always as a fill with black text on it. Plates are drawn in the colours of my own plates (set in my gym; competition colours to start). Icon: a black barbell drawing on signal orange. Dark mode from the start, since I may train in the evening. Workout screen: very large numbers, high contrast, touch targets of at least 56 dp, 48 dp elsewhere. A short vibration confirms a logged set or meal. App text in English. Metric only, 24-hour clock, weeks start Monday.
 
 ---
 

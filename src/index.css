@@ -1,49 +1,55 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/plus-jakarta-sans';
-@import '@fontsource-variable/fraunces';
+@import '@fontsource/ibm-plex-sans/latin-400.css';
+@import '@fontsource/ibm-plex-sans/latin-500.css';
+@import '@fontsource/ibm-plex-sans/latin-600.css';
+@import '@fontsource/ibm-plex-mono/latin-400.css';
+@import '@fontsource/ibm-plex-mono/latin-500.css';
+@import '@fontsource/ibm-plex-mono/latin-600.css';
 
 /*
- * Rack's look: warm paper, ink text, one deep teal accent. The same names hold in dark mode
- * (html.dark), so every screen follows without its own dark rules.
+ * Rack's look, "Logbook": a printed training log. Black on off-white (white on near-black at
+ * night), ruled lines instead of cards, numbers in a typewriter font, and one loud colour:
+ * signal orange, used as a fill with black text on it, never as text on the background.
+ * The same names hold in dark mode (html.dark), so every screen follows without its own rules.
  *
- * Meaning is never carried by colour alone: every coloured state also has a word or an arrow.
+ * Meaning is never carried by colour alone: every coloured state also has a word or a mark.
  * There is no red for food or weight anywhere. `danger` is only for deleting things and for
  * the pain rules that say "stop".
  */
 @theme {
-  --color-bg: #f3eee5;
-  --color-card: #fbf8f2;
-  --color-line: #e1d8c8;
-  --color-ink: #211f1b;
-  --color-ink-soft: #57514a;
-  --color-ink-faint: #7f786c;
-  --color-accent: #1f5c55;
-  --color-accent-soft: #dce8e3;
-  --color-on-accent: #fbf8f2;
+  --color-bg: #f4f4f1;
+  /* Filled areas: tracks, notices, the inside of a sheet's preview. */
+  --color-fill: #e8e8e3;
+  /* Hairlines between sections. Strong rules use ink. */
+  --color-rule: #d3d3cc;
+  --color-ink: #121212;
+  --color-ink-soft: #5c5c57;
+  --color-ink-faint: #6c6c66;
+  --color-accent: #ff5b1f;
+  --color-on-accent: #121212;
   /* "Have a look": safety bars, a hint. Never alarming. */
-  --color-warn: #8f5a0a;
-  --color-warn-soft: #f3e4c8;
-  --color-danger: #9b4434;
+  --color-warn: #8a5a00;
+  --color-warn-soft: #f1e6cf;
+  --color-danger: #a8361d;
   /* Fixed in both modes: dim overlays behind sheets. */
-  --color-scrim: #12100e;
+  --color-scrim: #000000;
 
-  --font-sans: 'Plus Jakarta Sans Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-display: 'Fraunces Variable', Georgia, serif;
+  --font-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'Roboto Mono', monospace;
 }
 
 html.dark {
-  --color-bg: #181614;
-  --color-card: #221f1b;
-  --color-line: #36312a;
-  --color-ink: #f1eadd;
-  --color-ink-soft: #cbc2b2;
-  --color-ink-faint: #9a917f;
-  --color-accent: #7fc4b6;
-  --color-accent-soft: #203632;
-  --color-on-accent: #10201d;
-  --color-warn: #e2b25a;
-  --color-warn-soft: #3a2f1c;
-  --color-danger: #e0907e;
+  --color-bg: #0e0e0d;
+  --color-fill: #1b1b1a;
+  --color-rule: #2e2e2c;
+  --color-ink: #ecece8;
+  --color-ink-soft: #a6a69f;
+  --color-ink-faint: #8c8c85;
+  --color-accent: #ff6a2e;
+  --color-on-accent: #0e0e0d;
+  --color-warn: #e8b04a;
+  --color-warn-soft: #2e2617;
+  --color-danger: #f08a6e;
   color-scheme: dark;
 }
 
@@ -53,21 +59,35 @@ body,
   height: 100%;
 }
 
+/* Also behind the page when it scrolls past the bottom (index.html sets it before the CSS loads). */
+html {
+  background-color: var(--color-bg);
+}
+
 body {
   margin: 0;
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior: none;
   @apply bg-bg text-ink antialiased;
   font-family: var(--font-sans);
-  font-weight: 450;
+  font-weight: 400;
 }
 
 h1,
 h2,
 h3 {
-  font-family: var(--font-display);
-  font-weight: 560;
-  letter-spacing: -0.01em;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* The log's small print: section labels, units, tabs and buttons. */
+.label {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 12.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
 
 /* Numbers that change (weights, reps, timers) keep their width. */
