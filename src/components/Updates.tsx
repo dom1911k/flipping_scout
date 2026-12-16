@@ -1,7 +1,17 @@
 import { useEffect, useState } from 'react';
 import { App as CapApp } from '@capacitor/app';
 import { Button, Section } from './ui';
-import { autoCheck, checkForUpdate, currentVersion, installUpdate, skipVersion, updatesSupported, type UpdateInfo } from '../lib/update';
+import { autoCheck, checkForUpdate, currentVersion, installUpdate, lastChecked, skipVersion, updatesSupported, type UpdateInfo } from '../lib/update';
+import { demo } from '../lib/demo';
+
+/** For the screenshot tool only: what an offered update looks like. */
+const DEMO_UPDATE: UpdateInfo = { version: '0.2.0', current: '0.1.0', notes: '', apkUrl: '', size: 6_100_000, pageUrl: '' };
+
+const hhmm = (t: number) => new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+const dayAndTime = (t: number) =>
+  new Date(t).toDateString() === new Date().toDateString()
+    ? `today ${hhmm(t)}`
+    : `${new Date(t).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })} ${hhmm(t)}`;
 
 /** Download and install one available update. */
 function UpdateBody({ u, onClose }: { u: UpdateInfo; onClose: () => void }) {
@@ -50,11 +60,16 @@ function UpdateBody({ u, onClose }: { u: UpdateInfo; onClose: () => void }) {
   );
 }
 
-/** Settings card: current version and a manual check. */
+/**
+ * Settings: the version you have, when Rack last looked for a new one, and a button to look now.
+ * A new version found here (or by the automatic check on Today) downloads and installs from
+ * inside the app; Android only asks you to confirm.
+ */
 export function UpdateCard() {
   const [version, setVersion] = useState('');
   const [state, setState] = useState<'idle' | 'checking' | 'none' | 'error'>('idle');
-  const [update, setUpdate] = useState<UpdateInfo | null>(null);
+  const [update, setUpdate] = useState<UpdateInfo | null>(demo ? DEMO_UPDATE : null);
+  const [checkedAt, setCheckedAt] = useState(lastChecked);
 
   useEffect(() => {
     void currentVersion().then(setVersion);
@@ -66,18 +81,24 @@ export function UpdateCard() {
       const u = await checkForUpdate();
       setUpdate(u);
       setState(u ? 'idle' : 'none');
+      setCheckedAt(lastChecked());
     } catch {
       setState('error');
     }
   };
 
   return (
-    <Section label="App updates" right={version === 'web' ? 'browser preview' : version && `v${version}`}>
-      {updatesSupported() && !update && (
-        <Button kind="outline" className="w-full" onClick={() => void check()} disabled={state === 'checking'}>
+    <Section label="App updates" right={demo ? 'v0.1.0' : version === 'web' ? 'browser preview' : version && `v${version}`}>
+      <p className="text-[15px] leading-relaxed text-ink-soft">
+        Rack looks for a new version each time you open it, and installs it from here. Everything you logged is kept.
+        {checkedAt && !demo && ` Last looked ${dayAndTime(checkedAt)}.`}
+      </p>
+      {!update && (
+        <Button kind="outline" className="w-full" onClick={() => void check()} disabled={!updatesSupported() || state === 'checking'}>
           {state === 'checking' ? 'Checking…' : 'Check for an update'}
         </Button>
       )}
+      {!updatesSupported() && !demo && <p className="text-[14px] text-ink-soft">Only works on the phone, not in this browser preview.</p>}
       {state === 'none' && <p className="text-[15px] text-ink-soft">This is the newest version.</p>}
       {state === 'error' && <p className="text-[15px] text-ink-soft">Couldn’t reach GitHub. Check the internet connection and try again.</p>}
       {update && <UpdateBody u={update} onClose={() => setUpdate(null)} />}

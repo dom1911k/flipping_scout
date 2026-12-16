@@ -158,6 +158,7 @@ Rules, checked per exercise after every session:
 9. **Main lifts with one heavy set and lighter sets:** only the heavy set decides about progress. The lighter sets follow at −10%. If they fall below their range twice, make them 5% lighter.
 10. **The same exercise in two roles is tracked separately.** Heavy bench on Upper A and lighter bench on Upper B each have their own weight and progress.
 11. **When the rep range changes** (new week of Re-entry, new phase), calculate the new weight from my current level for the middle of the new range at the target reserve, round down to a loadable weight, and go at most 5% above the heaviest set of the last 2 weeks.
+12. **Fewer plate changes** (added 16 December 2026): whenever a weight is worked out rather than earned (warm-ups, lighter sets, taking 10% or 5% off, a new rep range, a lighter week), pick from the loadable weights within 2.5 kg of it the one that needs the fewest plates moved from the set before, counting plates taken off and put on one side. On a tie, the closer weight, then the lighter one. Never for the heavy set's progress in rule 1, and never above the cap in rule 11.
 
 **Lighter week:** offer one (half the sets, about 10% less weight) after 6 weeks of steady training, or earlier if two main lifts drop twice and I've been feeling run down. Offered, never forced.
 

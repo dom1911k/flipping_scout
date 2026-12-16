@@ -77,6 +77,12 @@ export async function checkForUpdate(): Promise<UpdateInfo | null> {
   return updateFromRelease(await res.json(), await currentVersion());
 }
 
+/** When the app last reached GitHub to look for a new version, or null if never. */
+export function lastChecked(): number | null {
+  const t = Number(localStorage.getItem(LAST_CHECK) ?? 0);
+  return t > 0 ? t : null;
+}
+
 /** Automatic check (see CHECK_EVERY), skipping a version you dismissed. Never throws. */
 export async function autoCheck(): Promise<UpdateInfo | null> {
   if (!updatesSupported()) return null;
