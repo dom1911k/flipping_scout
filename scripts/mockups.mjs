@@ -135,7 +135,7 @@ S.evening = () =>
     time: '20:15',
     tab: 'today',
     body: `${head('Wed 16 Dec', 'Today')}${phase(3)}
-  <div class="donelist">${done('Weigh-in', '82.4 kg')}${done('Breakfast, lunch, snack', '1,580 kcal · 117 g')}${done('Upper A · full', 'bench 75 × 5, +2.5')}</div>
+  <div class="donelist">${done('Weigh-in', '82.4 kg')}${done('Breakfast, lunch, snack', '1,580 kcal · 117 g')}${done('Upper A · full', 'bench 52.5 × 5, +2.5')}</div>
   ${sec('01', 'Dinner', 'planned at 12:20', `<p class="text">Korean beef and rice, 40% of the pot</p>${food(740, 48)}${answer()}`)}
   ${sec('', 'With dinner', '', `<p class="text">About 2,320 kcal and 165 g protein: right where today should be.</p>`, 'last')}`,
   });
@@ -157,16 +157,16 @@ S.set = () =>
   <h1 class="ex">Bench press</h1>
   <p class="kv"><span>Why</span>Last time 6 reps with 2 in reserve, the top of the range. So +2.5 kg.</p>
   <p class="kv"><span>Set-up</span>Pins at hole 7 · bench at the tape · index finger on the ring</p>
-  <p class="kv dim"><span>Warm-up</span>✓ 20×10 · 30×5 · 45×3 · 60×2</p>
+  <p class="kv dim"><span>Warm-up</span>✓ 12.5×10 · 20×5 · 32.5×3 · 42.5×2</p>
   <section class="set">
-    <div class="label"><span class="n">1/3</span><span class="t">Heavy set</span><span class="r">last 72.5 × 6</span></div>
-    ${bigStep('75', 'kg with bar')}
+    <div class="label"><span class="n">1/3</span><span class="t">Heavy set</span><span class="r">last 50 × 6</span></div>
+    ${bigStep('52.5', 'kg with bar', 'kg')}
     ${bigStep('5', 'reps · aim 4–6', 'reps')}
-    <div class="plates">${sleeve([{ kg: 15 }, { kg: 10, add: 1 }, { kg: 2.5, add: 1 }])}${change('5', '10 + 2.5')}</div>
+    <div class="plates">${sleeve([{ kg: 15 }, { kg: 5, add: 1 }])}${change('', '5')}</div>
   </section>
-  <p class="kv"><span>Next</span>2 lighter sets · 67.5 kg × 6–8</p>
+  <p class="kv"><span>Next</span>2 lighter sets · 47.5 kg × 6–8</p>
   ${TOOLS}
-  <button class="done-btn">Done as planned<small>75 kg × 5</small></button>`,
+  <button class="done-btn">Done as planned<small>52.5 kg × 5</small></button>`,
   });
 
 S.restTimer = () =>
@@ -179,8 +179,8 @@ S.restTimer = () =>
     ${ruler(180, 134)}
     <div class="row">${btn('+30 s', '', 'grow bigb nocase')}${btn('Skip rest', '', 'grow bigb')}</div>
   </section>
-  ${sec('', 'How many more could you have done?', '', `<p class="fine">Heavy set: 75 kg × 5</p><div class="chips">${['0', '1', '2', '3', '4', '5+'].map((x) => `<span class="${x === '2' ? 'on' : ''}">${x}</span>`).join('')}</div>`)}
-  ${sec('', 'Next', 'lighter set 1 of 2', `<p class="text">67.5 kg × 6–8</p><div class="plates">${sleeve([{ kg: 15 }, { kg: 5, add: 1 }, { kg: 2.5, add: 1 }, { kg: 1.25, add: 1 }])}${change('10 + 2.5', '5 + 2.5 + 1.25')}</div>`, 'last')}
+  ${sec('', 'How many more could you have done?', '', `<p class="fine">Heavy set: 52.5 kg × 5</p><div class="chips">${['0', '1', '2', '3', '4', '5+'].map((x) => `<span class="${x === '2' ? 'on' : ''}">${x}</span>`).join('')}</div>`)}
+  ${sec('', 'Next', 'lighter set 1 of 2', `<p class="text">47.5 kg × 6–8</p><div class="plates">${sleeve([{ kg: 15 }, { kg: 2.5, add: 1 }])}${change('5', '2.5')}</div>`, 'last')}
   <p class="fine center">Screen off is fine: it buzzes and chimes when it’s time.</p>`,
   });
 
@@ -263,7 +263,7 @@ S.gym = () =>
   <div class="q"><span class="label t">Cage, safety bars</span>${seg(['Yes', 'No'], 'Yes')}</div>
   <div class="q"><span class="label t">Pull-up bar</span>${seg(['Yes', 'No'], 'Yes')}</div>
   <div class="q col"><span class="label t">Bench</span>${seg(['None', 'Flat', 'Adjustable'], 'Adjustable')}</div>
-  <div class="q"><span class="label t">Barbell</span><span class="kv2"><b>20 kg</b>${icon('pencil', 16, 1.6)}</span></div>
+  <div class="q"><span class="label t">Barbell</span><span class="kv2"><b>12.5 kg</b>${icon('pencil', 16, 1.6)}</span></div>
   <div class="q col"><div class="label"><span class="t">Plates</span><span class="r">kg · pairs</span></div><div class="pgrid">${[15, 10, 5, 2.5, 1.25].map((kg) => plateTile(kg, 1)).join('')}<div class="ptile other">+ Other plate</div></div></div>
   <div class="q"><span class="label t">Dumbbells</span><span class="kv2">Adjustable, 2.5–24 kg ${icon('pencil', 16, 1.6)}</span></div>
   <div class="q"><span class="label t">Bands</span><span class="kv2"><i class="band" style="background:#2b9a52"></i><i class="band" style="background:#d9312b"></i><i class="band" style="background:#121212"></i>Green, red, black ${icon('pencil', 16, 1.6)}</span></div>
@@ -331,7 +331,7 @@ h1.ex{font-size:36px;padding:2px 0 10px;border-bottom:0}
 .done .ck{font-weight:600}.done .t{flex:1;text-transform:uppercase}.done .v{color:var(--soft);font-size:13px;letter-spacing:0}
 .step{display:flex;align-items:center;justify-content:space-between}
 .step button,.big button{width:56px;height:56px;border:1.5px solid var(--ink);background:none;color:var(--ink);display:flex;align-items:center;justify-content:center;padding:0}
-.num{display:flex;align-items:baseline;gap:8px}.num b{font:500 66px/1 'Plex Mono';letter-spacing:-.04em}.num span{font:500 15px 'Plex Mono';color:var(--soft)}
+.num{display:flex;align-items:baseline;gap:8px}.num b{font:500 66px/1 'Plex Mono';letter-spacing:-.04em}.num>span{font:500 15px 'Plex Mono';color:var(--soft)}
 .btn{font:600 13px 'Plex Mono';letter-spacing:.07em;text-transform:uppercase;min-height:52px;border:1.5px solid var(--ink);background:none;color:var(--ink);padding:0 16px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on)}
 .btn.solid{background:var(--ink);border-color:var(--ink);color:var(--bg)}
@@ -359,8 +359,9 @@ h1.ex{font-size:36px;padding:2px 0 10px;border-bottom:0}
 .big button{width:64px;height:64px}
 .big>div{display:flex;flex-direction:column;align-items:center}
 .big b{font:500 104px/.95 'Plex Mono';letter-spacing:-.06em}
+.big.kg b{font-size:96px}
 .big.reps b{font-size:76px}
-.big span{font:500 13.5px 'Plex Mono';color:var(--soft)}
+.big>div>span{font:500 13.5px 'Plex Mono';color:var(--soft)}
 .prev{text-align:center;font:500 13px 'Plex Mono';color:var(--soft)}
 .plates{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--rule);padding-top:4px}
 .sec .plates{border-top:0;padding-top:0}
@@ -440,8 +441,8 @@ ${pair('rest', 'Rest day, at lunchtime', `<ul><li>Lunch with its target and the 
 
 <h2 class="group">The workout screen</h2>
 <p class="groupnote">One exercise at a time, numbers you can read from the floor, the main button always at the bottom, buttons of 56 dp and more.</p>
-${pair('set', 'A set', `<ul><li><b>1 tap</b> on Done as planned logs the set and starts the rest timer.</li><li>− and + only step to weights your plates can make; holding them goes faster, tapping the number lets you type.</li><li>Above: why today’s weight is what it is, your set-up note and the warm-up. Below: the bar in your plates’ colours. Coming from the last warm-up at 60 kg (15 + 5 each side), the 5 comes off and 10 + 2.5 go on; the plates to put on are marked in orange.</li><li>Finish here is always there and never asks “are you sure?”.</li></ul>`)}
-${pair('restTimer', 'Resting', `<ul><li>The question after the heavy set, as 6 big buttons. It’s only asked after the heavy set, calibration sets and an exercise’s last set.</li><li>The timer keeps going with the screen off, with +30 s and Skip in the notification too. The bar under it is a ruler: a tick every 30 seconds.</li><li>The next set and its plate change are already on screen. With your plates, 67.5 kg can only be 15 + 5 + 2.5 + 1.25 each side, so going down from 75 means taking the 10 and 2.5 off and putting 5, 2.5 and 1.25 on.</li></ul>`)}
+${pair('set', 'A set', `<ul><li><b>1 tap</b> on Done as planned logs the set and starts the rest timer.</li><li>− and + only step to weights your plates can make; holding them goes faster, tapping the number lets you type.</li><li>Above: why today’s weight is what it is, your set-up note and the warm-up. Below: the bar in your plates’ colours. Coming from the last warm-up at 42.5 kg (a 15 each side), only a 5 goes on; plates to put on are marked in orange.</li><li>Finish here is always there and never asks “are you sure?”.</li></ul>`)}
+${pair('restTimer', 'Resting', `<ul><li>The question after the heavy set, as 6 big buttons. It’s only asked after the heavy set, calibration sets and an exercise’s last set.</li><li>The timer keeps going with the screen off, with +30 s and Skip in the notification too. The bar under it is a ruler: a tick every 30 seconds.</li><li>The next set and its plate change are already on screen. From 52.5 to 47.5 kg the 5 comes off and a 2.5 goes on.</li></ul>`)}
 ${pair('superset', 'A superset', `<ul><li>Switches between the two exercises by itself and rests after the pair.</li><li>Paired so nothing needs setting up twice: pull-up bar and bench stay put.</li><li>The assisted pull-up gets harder with a lighter band once all rounds reach the top of the range.</li></ul>`)}
 
 <h2 class="group">Eat</h2>
@@ -451,7 +452,7 @@ ${pair('eat', 'Eat, mid-afternoon', `<ul><li>The next meal with its usual versio
 <h2 class="group">Quick start</h2>
 <p class="groupnote">Four short screens, one question each, back always works. First workout within 3 minutes.</p>
 ${pair('welcome', 'First screen', `<ul><li>Start fresh, or restore a backup (for a new phone).</li></ul>`)}
-${pair('gym', 'Step 2 of 4: your gym', `<ul><li>Already set to your gym: a 20 kg bar and one pair each of 15, 10, 5, 2.5 and 1.25 kg plates. Plates are counted in pairs.</li><li>Each plate has its colour (yellow, green, red, blue, black); tap the colour to change it. That’s what the plate drawing on the workout screen uses.</li><li>“Finish the details later” is always there. A second profile (“Travel: bands only”) can be added any time.</li></ul>`)}
+${pair('gym', 'Step 2 of 4: your gym', `<ul><li>Already set to your gym: a 12.5 kg bar and one pair each of 15, 10, 5, 2.5 and 1.25 kg plates. Plates are counted in pairs.</li><li>Each plate has its colour (yellow, green, red, blue, black); tap the colour to change it. That’s what the plate drawing on the workout screen uses.</li><li>“Finish the details later” is always there. A second profile (“Travel: bands only”) can be added any time.</li></ul>`)}
 </div></body></html>`;
 
 writeFileSync(new URL('docs/mockups.html', root), html);

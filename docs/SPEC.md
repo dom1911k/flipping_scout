@@ -81,7 +81,7 @@ First screen: *Start fresh* or *Restore from a backup*.
 
 **Quick start (the only things asked up front, one per screen, back always works):**
 1. **Me:** height, birth year, sex (the calorie formula needs it), current weight, how active I am outside training.
-2. **My gym:** cage with safety bars yes/no, pull-up bar yes/no, bench none/flat/adjustable, barbell weight, number of **pairs** of each plate, dumbbells (fixed pairs, or adjustable with min, max and step), bands with name and light/medium/heavy. Preset a 20 kg bar and my plates (one pair each of 15, 10, 5, 2.5 and 1.25 kg), so I only correct what's different, and let me finish the details later.
+2. **My gym:** cage with safety bars yes/no, pull-up bar yes/no, bench none/flat/adjustable, barbell weight, number of **pairs** of each plate, dumbbells (fixed pairs, or adjustable with min, max and step), bands with name and light/medium/heavy. Preset my gym: a 12.5 kg bar and one pair each of 15, 10, 5, 2.5 and 1.25 kg plates, so I only correct what's different, and let me finish the details later.
 3. **Training:** when I last trained regularly (under 4 weeks, 4–8 weeks, 2–6 months, longer), which days and roughly what time I'd like to train, usual session length.
 4. **Does anything hurt right now, or is there an old injury to respect?** Body area and what triggers it. "No" is one tap.
 
