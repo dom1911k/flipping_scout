@@ -353,6 +353,7 @@ export function MealScreen({ nav, id, usual, template }: { nav: Nav; id: string;
         )}
         <Button
           big
+          kind={!draft && stored ? 'outline' : 'primary'}
           className="flex-[2]"
           disabled={!items.length || (!draft && !!stored)}
           onClick={async () => {
