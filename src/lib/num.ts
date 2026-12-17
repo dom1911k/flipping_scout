@@ -16,3 +16,6 @@ export function fmtNum(n: number, decimals = 0): string {
 
 /** Kilos: up to two decimals, no trailing zeros ("52.5", "1.25", "80"). */
 export const fmtKg = (n: number) => String(Math.round(n * 100) / 100);
+
+/** Body weight: always one decimal, "85.4". */
+export const fmtWeight = (n: number) => n.toFixed(1);

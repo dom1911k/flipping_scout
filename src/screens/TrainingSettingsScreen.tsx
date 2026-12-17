@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import type { Nav } from '../App';
 import { HurtsSheet } from '../components/HurtsSheet';
-import { NumberField, Seg, Toggles } from '../components/inputs';
+import { NumberField, Seg, TimeField, Toggles } from '../components/inputs';
 import { toast } from '../components/Toast';
 import { Button, KV, Screen, Section, Skeleton } from '../components/ui';
 import { PROGRAMMES } from '../engine/programme';
@@ -41,10 +41,7 @@ export function TrainingSettingsScreen({ nav }: { nav: Nav }) {
       </Section>
       <Section n="02" label="Preferred days" right="a soft plan">
         <Toggles options={WEEKDAYS_SHORT.map((label, value) => ({ value, label: label.slice(0, 2) }))} value={s.days} onChange={(days) => void save({ days: [...days].sort() })} />
-        <div className="flex items-center gap-3">
-          <span className="label w-24 shrink-0 text-ink-soft">Around</span>
-          <input type="time" value={s.time ?? ''} onChange={(e) => void save({ time: e.target.value || undefined })} className="min-h-12 flex-1 border-b-[1.5px] border-ink bg-transparent font-mono text-[20px] outline-none focus:border-accent" />
-        </div>
+        <TimeField label="Around" value={s.time} onChange={(time) => void save({ time })} />
       </Section>
       <Section n="03" label="Usual length">
         <Seg options={(['full', 'short', 'minimum'] as Size[]).map((v) => ({ value: v, label: `${SIZE_MINUTES[v][0]}–${SIZE_MINUTES[v][1]}` }))} value={s.size} onChange={(size) => void save({ size })} />

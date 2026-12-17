@@ -42,9 +42,9 @@ export function Sleeve({ plates, added = [], colors, className = '' }: { plates:
 }
 
 /** The change, each side: Off, then On, in typewriter figures. */
-export function PlateChangeText({ off, on }: { off: number[]; on: number[] }) {
+export function PlateChangeText({ off, on, empty }: { off: number[]; on: number[]; empty?: boolean }) {
   const list = (p: number[]) => p.join(' + ');
-  if (!off.length && !on.length) return <div className="label text-ink-soft">Same plates</div>;
+  if (!off.length && !on.length) return <div className="label text-ink-soft">{empty ? 'Empty bar' : 'Same plates'}</div>;
   return (
     <div className="grid grid-cols-[auto_auto] items-baseline gap-x-2.5 gap-y-0.5 pr-0.5">
       {off.length > 0 && (

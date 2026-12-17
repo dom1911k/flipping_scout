@@ -3,7 +3,7 @@ import { ChevronLeft } from 'lucide-react';
 import type { Nav } from '../App';
 import { GymForm } from '../components/GymForm';
 import { InjuryFields, toInjury, type InjuryDraft } from '../components/HurtsSheet';
-import { NumberField, Seg, Toggles } from '../components/inputs';
+import { NumberField, Seg, TimeField, Toggles } from '../components/inputs';
 import { Button } from '../components/ui';
 import { presetGym } from '../engine/gym';
 import { AREAS } from '../engine/pain';
@@ -214,12 +214,7 @@ export function QuickStart({ nav }: { nav: Nav }) {
           </p>
         </Row>
         <Row label="Roughly what time">
-          <input
-            type="time"
-            value={time}
-            onChange={(e) => setTime(e.target.value)}
-            className="min-h-12 w-full border-b-[1.5px] border-ink bg-transparent font-mono text-[22px] outline-none focus:border-accent"
-          />
+          <TimeField value={time} onChange={setTime} />
         </Row>
         <Row label="Usual session length">
           <Seg

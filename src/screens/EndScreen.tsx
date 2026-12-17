@@ -81,7 +81,7 @@ export function EndScreen({ nav, id }: { nav: Nav; id: string }) {
       </Section>
       {o && (
         <Section label="Next">
-          <p className="text-[18px] leading-snug">{o.plan.text.startsWith('Rest day') ? o.plan.text : `Next: ${o.next.name}.`}</p>
+          <p className="text-[18px] leading-snug">{o.plan.text.startsWith('Done for today') ? `${o.plan.text.replace('Done for today. ', '')}.` : `Next: ${o.next.name}.`}</p>
         </Section>
       )}
       {o?.recordsCard && (

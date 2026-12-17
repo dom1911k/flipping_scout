@@ -81,8 +81,8 @@ function RecordSheet({ rec, lifts, onClose }: { rec: Partial<Rec>; lifts: Exerci
         </select>
       </div>
       <div className="flex gap-4">
-        <NumberField className="flex-1" label="Weight" unit="kg" value={r.weight} onChange={(weight) => setR({ ...r, weight })} />
-        <NumberField className="w-28" label="Reps" decimal={false} value={r.reps} onChange={(reps) => setR({ ...r, reps })} />
+        <NumberField stack className="flex-1" label="Weight" unit="kg" value={r.weight} onChange={(weight) => setR({ ...r, weight })} />
+        <NumberField stack className="w-28" label="Reps" decimal={false} value={r.reps} onChange={(reps) => setR({ ...r, reps })} />
       </div>
       <TextField label="When, roughly" placeholder="Summer 2023" value={r.when ?? ''} onChange={(when) => setR({ ...r, when })} />
       <NumberField label="You weighed" unit="kg" placeholder="optional" value={r.bodyweight} onChange={(bodyweight) => setR({ ...r, bodyweight })} />

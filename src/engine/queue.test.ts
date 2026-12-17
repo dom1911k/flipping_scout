@@ -44,8 +44,8 @@ describe('preferred days (§5.1)', () => {
     expect(planLine({ today: '2027-01-06', days: [1, 3, 5], next: 'Lower A', trainedToday: false }).text).toBe('Rest day. Next: Lower A, probably tomorrow');
     expect(planLine({ today: '2027-01-09', days: [1, 3], next: 'Lower A', trainedToday: false }).text).toBe('Rest day. Next: Lower A, probably on Tuesday');
   });
-  it('after training on a training day, the next one is shown as a rest-day line', () => {
-    expect(planLine({ today: '2027-01-05', days: [1, 3], next: 'Upper B', trainedToday: true }).text).toBe('Rest day. Next: Upper B, probably on Thursday');
+  it('after training, the line says so and names the next day', () => {
+    expect(planLine({ today: '2027-01-05', days: [1, 3], next: 'Upper B', trainedToday: true }).text).toBe('Done for today. Next: Upper B, probably on Thursday');
   });
   it('same muscles as yesterday are named', () => {
     expect(sameMusclesAsYesterday([{ day: '2027-01-04', muscles: ['chest', 'triceps'] }], '2027-01-05', ['chest', 'back'])).toEqual(['chest']);

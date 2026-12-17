@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import type { Nav } from '../App';
 import { ask } from '../components/Confirm';
-import { NumberField, ReserveChips, Seg } from '../components/inputs';
+import { DateField, NumberField, ReserveChips, Seg } from '../components/inputs';
 import { Sheet } from '../components/Sheet';
 import { toast } from '../components/Toast';
 import { Button, Empty, Screen, Section, Skeleton } from '../components/ui';
@@ -180,7 +180,7 @@ export function LogPastScreen({ nav }: { nav: Nav }) {
   return (
     <Screen title="Log a past session" subtitle="For a session you did without the app. It counts like any other." onBack={nav.back}>
       <Section n="01" label="Day">
-        <input type="date" value={day} max={today} onChange={(e) => e.target.value && setDay(e.target.value)} className="min-h-12 w-full border-b-[1.5px] border-ink bg-transparent font-mono text-[20px] outline-none focus:border-accent" />
+        <DateField value={day} max={today} onChange={setDay} />
       </Section>
       <Section n="02" label="Session">
         <div className="border-[1.5px] border-ink">

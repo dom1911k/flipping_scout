@@ -175,6 +175,12 @@ export const REALLY_WEIGHT_JUMP_KG = 5;
 /** §6.1: before training with no food logged for this long, suggest a small snack. */
 export const SNACK_BEFORE_TRAINING_H = 4;
 
+/**
+ * Not in the spec, my choice: the + button picks the meal whose time is nearest, unless the
+ * nearest is more than this many minutes away; then it goes to "Between meals".
+ */
+export const MEAL_PICK_WINDOW_MIN = 75;
+
 /** §10.1: the times of day Today switches at (hours, local). */
 export const TODAY_HOURS = { midday: 11, evening: 18, late: 21 } as const;
 

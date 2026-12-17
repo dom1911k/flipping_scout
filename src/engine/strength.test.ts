@@ -31,6 +31,26 @@ describe('estimated max (§5.3)', () => {
   it('ignores warm-ups when finding the best set', () => {
     expect(bestOf([{ kind: 'warmup', weight: 100, reps: 2 }, { kind: 'work', weight: 50, reps: 5, reserve: 1 }])).toBeCloseTo(60);
   });
+  it('a set without an answer borrows the answer of a later, equal or harder set', () => {
+    // 30 × 6, 30 × 6, then 30 × 6 with 4 left: the first two had at least 4 left too.
+    const sets = [
+      { kind: 'work' as const, weight: 30, reps: 6 },
+      { kind: 'work' as const, weight: 30, reps: 6 },
+      { kind: 'work' as const, weight: 30, reps: 6, reserve: 4 },
+    ];
+    expect(bestOf(sets)).toBeCloseTo(40);
+    // An answer after a lighter set says nothing about a heavier one: that counts as 0 left.
+    expect(bestOf([{ kind: 'work', weight: 40, reps: 5 }, { kind: 'work', weight: 30, reps: 5, reserve: 4 }])).toBeCloseTo(46.67, 1);
+  });
+  it('an easy session ("5+" on the last set of 10) is not read as a weaker one', () => {
+    // Before: the answered set was thrown away and the other two counted as 0 left, so 40.
+    const sets = [10, 10, 10].map((reps, i) => ({ kind: 'work' as const, weight: 30, reps, reserve: i === 2 ? 5 : undefined }));
+    expect(bestOf(sets)).toBeCloseTo(42);
+  });
+  it('"5+" past the limit of 12 counts as exactly 12, and more than 12 reps gives nothing', () => {
+    expect(bestOf([{ kind: 'work', weight: 30, reps: 10, reserve: 5 }])).toBeCloseTo(42);
+    expect(bestOf([{ kind: 'work', weight: 30, reps: 15 }])).toBeUndefined();
+  });
 });
 
 describe('current level (§5.3)', () => {

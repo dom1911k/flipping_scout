@@ -62,7 +62,7 @@ export function planLine(o: { today: string; days: number[]; time?: string; next
     const d = addDays(today, k);
     if (days.includes(weekday(d))) {
       const when = k === 1 ? 'tomorrow' : `on ${WEEKDAYS[weekday(d)]}`;
-      return { training: false, text: `Rest day. Next: ${next}, probably ${when}` };
+      return { training: false, text: `${o.trainedToday ? 'Done for today' : 'Rest day'}. Next: ${next}, probably ${when}` };
     }
   }
   return { training: false, text: `Next: ${next}` };

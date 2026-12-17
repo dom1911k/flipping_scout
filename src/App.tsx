@@ -14,6 +14,8 @@ import { closeTopSheet } from './components/Sheet';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { startAutoBackup } from './lib/autoBackup';
 import { getMeta } from './lib/db';
+import { activeSession } from './lib/session';
+import { STALE_MS } from './lib/overview';
 import { useSystemTheme } from './lib/theme';
 import { QuickStart } from './screens/QuickStart';
 import { WorkoutScreen } from './screens/WorkoutScreen';
@@ -24,7 +26,7 @@ import { ExerciseScreen, ExercisesScreen } from './screens/ExercisesScreen';
 import { RecordsScreen } from './screens/RecordsScreen';
 import { GymScreen, GymsScreen } from './screens/GymScreen';
 import { MeScreen, TrainingSettingsScreen } from './screens/TrainingSettingsScreen';
-import { MealTimesScreen, MealScreen, MealsScreen, DayScreen } from './screens/MealScreens';
+import { MealTimesScreen, MealScreen, MealsScreen } from './screens/MealScreens';
 import { WeightScreen } from './screens/WeightScreen';
 
 export type Tab = 'today' | 'train' | 'eat' | 'progress';
@@ -48,7 +50,6 @@ export type Page =
   | 'mealTimes'
   | 'meals'
   | 'meal'
-  | 'day'
   | 'weight';
 
 type Params = Record<string, string>;
@@ -85,6 +86,8 @@ export function App() {
   useEffect(() => {
     // §11: ask Android to keep the app's storage, so the system never clears it on its own.
     void navigator.storage?.persist?.().catch(() => undefined);
+    // §5.7: if Android closed the app mid-session, reopen exactly where I was.
+    void activeSession().then((s) => s && !s.past && Date.now() - s.touchedAt < STALE_MS && setStack([{ page: 'workout', params: { id: s.id } }]));
     return startAutoBackup();
   }, []);
 
@@ -172,7 +175,6 @@ export function App() {
   else if (page === 'mealTimes') content = <MealTimesScreen nav={nav} />;
   else if (page === 'meals') content = <MealsScreen nav={nav} />;
   else if (page === 'meal') content = <MealScreen nav={nav} id={p.id} usual={p.usual} />;
-  else if (page === 'day') content = <DayScreen nav={nav} day={p.day} />;
   else if (page === 'weight') content = <WeightScreen nav={nav} />;
   else if (tab === 'today') content = <TodayScreen nav={nav} />;
   else if (tab === 'train') content = <TrainScreen nav={nav} />;

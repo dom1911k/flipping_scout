@@ -9,9 +9,9 @@ The full description is in [`docs/SPEC.md`](docs/SPEC.md). The mock-ups are in
 
 | Stage | What | State |
 |---|---|---|
-| 0 | Foundation, look, phone tests, mock-ups | this build |
-| 1a | Train | |
-| 1b | First eating and weighing | |
+| 0 | Foundation, look, phone tests, mock-ups | done |
+| 1a | Train | this build |
+| 1b | First eating and weighing | this build |
 | 2 | Eat | |
 | 3 | Steer | |
 | 4 | AI helper | |
@@ -39,7 +39,7 @@ installed over the app, and GitHub never shows a secret again.
 Then for every release:
 
 1. Repository → **Actions** → **Android release** → **Run workflow**.
-2. Type a version higher than the last one, e.g. `0.1.0`.
+2. Type a version higher than the last one, e.g. `0.2.0`.
 3. After about 5 minutes the APK is on the **Releases** page, and the app offers the update.
 
 ## Restore a backup

@@ -1,18 +1,20 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Minus, Plus } from 'lucide-react';
+import { CalendarDays, Clock, Minus, Plus } from 'lucide-react';
 import { parseNum } from '../lib/num';
 import { Num } from './ui';
 
 /** A row of choices in one ruled box, the chosen one in solid ink. 48 dp, or 56 on the workout screen. */
-export function Seg<T extends string | number>({ options, value, onChange, big, className = '' }: {
+export function Seg<T extends string | number>({ options, value, onChange, big, fit, className = '' }: {
   options: { value: T; label: ReactNode }[];
   value: T | undefined;
   onChange: (v: T) => void;
   big?: boolean;
+  /** Never cut a label short: the row grows (and scrolls sideways) instead. */
+  fit?: boolean;
   className?: string;
 }) {
   return (
-    <div className={`flex border-[1.5px] border-ink ${className}`} role="radiogroup">
+    <div className={`flex border-[1.5px] border-ink ${fit ? 'min-w-full w-max' : ''} ${className}`} role="radiogroup">
       {options.map((o, i) => {
         const on = o.value === value;
         return (
@@ -21,7 +23,7 @@ export function Seg<T extends string | number>({ options, value, onChange, big, 
             role="radio"
             aria-checked={on}
             onClick={() => onChange(o.value)}
-            className={`label min-w-0 flex-1 px-1.5 ${big ? 'min-h-14' : 'min-h-12'} ${i ? 'border-l-[1.5px] border-ink' : ''} ${on ? 'bg-ink text-bg' : 'active:bg-fill'}`}
+            className={`label ${fit ? 'flex-auto whitespace-nowrap px-2' : 'min-w-0 flex-1 px-1.5'} ${big ? 'min-h-14' : 'min-h-12'} ${i ? 'border-l-[1.5px] border-ink' : ''} ${on ? 'bg-ink text-bg' : 'active:bg-fill'}`}
           >
             {o.label}
           </button>
@@ -75,7 +77,7 @@ export function ReserveChips({ value, onChange, label = 'How many more could you
 }
 
 /** A number field: comma or dot, the number keyboard, and nothing stored as 0 when it's left empty. */
-export function NumberField({ value, onChange, unit, placeholder, decimal = true, label, autoFocus, className = '' }: {
+export function NumberField({ value, onChange, unit, placeholder, decimal = true, label, autoFocus, stack, className = '' }: {
   value: number | undefined;
   onChange: (n: number | undefined) => void;
   unit?: string;
@@ -83,6 +85,8 @@ export function NumberField({ value, onChange, unit, placeholder, decimal = true
   decimal?: boolean;
   label?: string;
   autoFocus?: boolean;
+  /** Label above the number instead of beside it, for two fields side by side. */
+  stack?: boolean;
   className?: string;
 }) {
   const [text, setText] = useState(value === undefined ? '' : String(value));
@@ -94,8 +98,9 @@ export function NumberField({ value, onChange, unit, placeholder, decimal = true
     }
   }, [value]);
   return (
-    <label className={`flex min-h-12 items-baseline gap-2 border-b-[1.5px] border-ink focus-within:border-accent ${className}`}>
-      {label && <span className="label w-28 shrink-0 text-ink-soft">{label}</span>}
+    <label className={`flex min-h-12 min-w-0 border-b-[1.5px] border-ink focus-within:border-accent ${stack ? 'flex-col' : 'items-baseline gap-2'} ${className}`}>
+      {label && <span className={`label shrink-0 text-ink-soft ${stack ? 'pt-1' : 'w-28'}`}>{label}</span>}
+      <span className="flex min-w-0 flex-1 items-baseline gap-2">
       <input
         value={text}
         autoFocus={autoFocus}
@@ -109,9 +114,46 @@ export function NumberField({ value, onChange, unit, placeholder, decimal = true
           last.current = n;
           onChange(n);
         }}
-        className="min-w-0 flex-1 bg-transparent py-2 font-mono text-[22px] font-medium outline-none placeholder:text-ink-faint"
+        className="w-0 min-w-0 flex-1 bg-transparent py-2 font-mono text-[22px] font-medium outline-none placeholder:text-ink-faint"
       />
-      {unit && <span className="font-mono text-[14px] text-ink-soft">{unit}</span>}
+      {unit && <span className="shrink-0 font-mono text-[14px] text-ink-soft">{unit}</span>}
+      </span>
+    </label>
+  );
+}
+
+/**
+ * A time of day, always shown as 24-hour "18:30" whatever the phone's language. The phone's own
+ * time picker sits invisibly on top, so a tap opens it.
+ */
+export function TimeField({ value, onChange, label, stack, className = '' }: {
+  value: string | undefined;
+  onChange: (hhmm: string) => void;
+  label?: string;
+  stack?: boolean;
+  className?: string;
+}) {
+  return (
+    <label className={`relative flex min-h-12 min-w-0 border-b-[1.5px] border-ink focus-within:border-accent ${stack ? 'flex-col' : 'items-center gap-2'} ${className}`}>
+      {label && <span className={`label shrink-0 text-ink-soft ${stack ? 'pt-1' : 'w-28'}`}>{label}</span>}
+      <span className="flex flex-1 items-center gap-2 py-2">
+        <span className={`flex-1 font-mono text-[22px] font-medium ${value ? '' : 'text-ink-faint'}`}>{value || '--:--'}</span>
+        <Clock size={20} strokeWidth={1.75} className="shrink-0 text-ink-soft" aria-hidden />
+      </span>
+      <input
+        type="time"
+        value={value ?? ''}
+        aria-label={label ?? 'Time'}
+        onClick={(e) => {
+          try {
+            e.currentTarget.showPicker?.();
+          } catch {
+            /* Some browsers only open it themselves. */
+          }
+        }}
+        onChange={(e) => e.target.value && onChange(e.target.value)}
+        className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+      />
     </label>
   );
 }
@@ -208,6 +250,34 @@ export function TextField({ value, onChange, placeholder, label, multiline }: { 
       ) : (
         <input value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} className={cls} />
       )}
+    </label>
+  );
+}
+
+const DATE = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+
+/** A day, shown as "Thu 17 Dec 2026" whatever the phone's language; the phone's date picker opens on a tap. */
+export function DateField({ value, onChange, max, label }: { value: string; onChange: (day: string) => void; max?: string; label?: string }) {
+  return (
+    <label className="relative flex min-h-12 min-w-0 items-center gap-2 border-b-[1.5px] border-ink focus-within:border-accent">
+      {label && <span className="label w-28 shrink-0 text-ink-soft">{label}</span>}
+      <span className="flex-1 py-2 font-mono text-[20px] font-medium">{DATE.format(new Date(`${value}T12:00`)).replace(',', '')}</span>
+      <CalendarDays size={20} strokeWidth={1.75} className="shrink-0 text-ink-soft" aria-hidden />
+      <input
+        type="date"
+        value={value}
+        max={max}
+        aria-label={label ?? 'Day'}
+        onClick={(e) => {
+          try {
+            e.currentTarget.showPicker?.();
+          } catch {
+            /* Some browsers only open it themselves. */
+          }
+        }}
+        onChange={(e) => e.target.value && onChange(e.target.value)}
+        className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+      />
     </label>
   );
 }

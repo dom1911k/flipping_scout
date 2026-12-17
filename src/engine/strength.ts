@@ -17,14 +17,27 @@ export function estimatedMax(weight: number | undefined, reps: number, reserve =
 /** The weight that should give `reps` with `reserve` left, from an estimated max. */
 export const weightFor = (max: number, reps: number, reserve: number) => max / (1 + (reps + reserve) / E1RM_DIVISOR);
 
-/** The best estimated max among some sets (warm-ups don't count). */
+/**
+ * The best estimated max among one exercise's sets from one session, in the order done (warm-ups
+ * don't count). Only some sets get the question, so:
+ * - A set without an answer had at least as many left as a later answered set with the same or
+ *   more weight and as many reps or more: tiredness only adds up. Without any such answer it
+ *   counts as 0 left, the careful side. (Counting every unasked set as 0 left made the estimate
+ *   drop whenever the rep range went down, though nothing got weaker.)
+ * - When "5+" or that rule would pass the formula's limit of 12, it counts as exactly 12: still
+ *   on the careful side, and the set isn't lost.
+ */
 export function bestOf(sets: LoggedSet[]): number | undefined {
   let best: number | undefined;
-  for (const s of sets) {
-    if (s.kind === 'warmup') continue;
-    const m = estimatedMax(s.weight, s.reps, s.reserve);
+  sets.forEach((s, i) => {
+    if (s.kind === 'warmup' || s.reps > E1RM_MAX_REPS_PLUS_RESERVE) return;
+    let left = s.reserve;
+    if (left === undefined)
+      for (const l of sets.slice(i + 1))
+        if (l.kind !== 'warmup' && l.reserve !== undefined && (l.weight ?? 0) >= (s.weight ?? 0) && l.reps >= s.reps) left = Math.min(left ?? Infinity, l.reserve);
+    const m = estimatedMax(s.weight, s.reps, Math.min(left ?? 0, E1RM_MAX_REPS_PLUS_RESERVE - s.reps));
     if (m !== undefined && (best === undefined || m > best)) best = m;
-  }
+  });
   return best;
 }
 

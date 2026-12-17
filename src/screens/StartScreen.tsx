@@ -20,15 +20,15 @@ const SIZES: { value: Size; label: string }[] = [
   { value: 'minimum', label: 'Minimum' },
 ];
 
-/** What the first work set is, in a few characters: "35 kg × 8", "green band × 12", "× 10". */
+/** The work sets in a few characters: "3 × 8 · 35 kg", "3 × 30 s", "finding the weight". */
 function firstWork(i: PlanItem) {
   const w = i.sets.find((s) => s.kind !== 'warmup');
   const n = i.sets.filter((s) => s.kind !== 'warmup').length;
   if (!w) return '';
   if (i.mode === 'calibrate') return 'finding the weight';
   if (i.mode === 'find') return `find a weight for ${i.reps[0]}–${i.reps[1]}`;
-  const load = w.weight !== undefined && (i.load === 'barbell' || i.load === 'dumbbell') ? `${fmtKg(w.weight)} kg ` : '';
-  return `${n} × ${load}${load ? '× ' : ''}${w.reps}${i.seconds ? ' s' : ''}`.replace('× × ', '× ');
+  const load = w.weight !== undefined && (i.load === 'barbell' || i.load === 'dumbbell') ? ` · ${fmtKg(w.weight)} kg` : '';
+  return `${n} × ${w.reps}${i.seconds ? ' s' : ''}${load}`;
 }
 
 /**
@@ -140,9 +140,12 @@ export function StartScreen({ nav, t: tId }: { nav: Nav; t?: string }) {
         <p className="text-[14px] text-ink-soft">First 3–5 minutes of bands and easy movement for today’s lifts. The warm-up sets then come by themselves.</p>
       </Section>
 
-      <div className="pt-3">
+      <div className="h-20" aria-hidden />
+      {/* The main button stays in reach at the bottom (§10.4), above the tabs. */}
+      <div className="fixed inset-x-0 z-20 mx-auto max-w-xl bg-bg px-[18px] pt-2" style={{ bottom: 'calc(66px + env(safe-area-inset-bottom))' }}>
         <Button big className="w-full" disabled={!plan || busy} onClick={() => void start()}>
-          Start
+          Start {chosen === 'full' ? '' : chosen === 'short' ? 'short ' : 'minimum '}
+          {t.name}
         </Button>
       </div>
       {sheet && <HurtsSheet onClose={() => setSheet(false)} />}

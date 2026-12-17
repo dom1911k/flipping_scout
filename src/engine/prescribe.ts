@@ -266,7 +266,7 @@ export function afterCalibration(gym: Gym, e: Exercise, p: Prescription, done: L
   if (load === 'barbell') sets = withSleeves(gym, sets, heavySleeve ?? undefined);
   const reason = counts
     ? `Found it: ${fmt(w)} kg × ${last!.reps} with ${last!.reserve} left. That was your first work set.`
-    : `Found it: your level is about ${fmt(level ?? top)} kg for one rep, so ${fmt(w)} kg for ${p.reps[0]}–${p.reps[1]}.`;
+    : `Found it: estimated max about ${Math.round(level ?? top)} kg, so ${fmt(w)} kg for ${p.reps[0]}–${p.reps[1]}.`;
   return { sets, reason };
 }
 

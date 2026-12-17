@@ -243,7 +243,7 @@ export function WorkoutScreen({ nav, id }: { nav: Nav; id: string }) {
     <section className="space-y-2.5 border-b border-rule pt-3 pb-4">
       <div className="label">How many more could you have done?</div>
       <p className="text-[14.5px] text-ink-soft">
-        {KIND[lastRow.kind]}: {setText(lastItem, lastRow.weight, lastRow.reps, bandName(lastRow.band))}
+        {lastItem.key !== x?.item.key ? `${lastItem.name}, ${KIND[lastRow.kind].toLowerCase()}` : KIND[lastRow.kind]}: {setText(lastItem, lastRow.weight, lastRow.reps, bandName(lastRow.band))}
         {lastItem.mode !== 'normal' && lastAnswered === undefined && <b className="font-medium text-ink"> · your answer sets the next weight</b>}
       </p>
       <ReserveChips value={lastAnswered} onChange={(n) => void answer(n)} />
@@ -277,7 +277,7 @@ export function WorkoutScreen({ nav, id }: { nav: Nav; id: string }) {
         })}
       </div>
       <div className="font-mono text-[13px] font-medium text-ink-soft">
-        {x ? `Exercise ${exerciseNo} of ${visible.length}` : 'All done'}
+        {x ? `Exercise ${exerciseNo} of ${visible.length}` : sets.length ? 'All done' : ''}
         {x && !past && ` · about ${minutes} min left`}
       </div>
     </>
@@ -336,7 +336,7 @@ export function WorkoutScreen({ nav, id }: { nav: Nav; id: string }) {
   const partner = pair.length === 2 ? pair.find((i) => i.key !== item.key) : undefined;
   const partnerNext = partner && seq.find((y) => y.item.key === partner.key && !isDone(sets, y) && !y.item.ended);
   const letter = String.fromCharCode(65 + [...new Set(visible.filter((i) => visible.filter((j) => j.block === i.block).length === 2).map((i) => i.block))].indexOf(item.block));
-  const tag = partner ? `${letter}${pair.indexOf(item) + 1}` : x.set.kind === 'warmup' ? `${nInKind}/${warm.length}` : `${nInKind}/${work.length}`;
+  const tag = partner ? `${letter}${pair.indexOf(item) + 1}` : x.set.kind === 'warmup' ? `${nInKind}/${warm.length}` : x.set.kind === 'calibration' ? `#${nInKind}` : `${nInKind}/${work.length}`;
 
   // Plate helper: from the plates on the bar now to this set.
   let plates: { sleeve: SleeveT; added: boolean[]; off: number[]; on: number[] } | null = null;
@@ -353,7 +353,7 @@ export function WorkoutScreen({ nav, id }: { nav: Nav; id: string }) {
       ? `${work.filter((s) => s.kind === nextInItem.set.kind).length} ${KIND[nextInItem.set.kind].toLowerCase()}${work.filter((s) => s.kind === nextInItem.set.kind).length > 1 ? 's' : ''} · ${setText(item, nextInItem.set.weight, nextInItem.set.reps, bandName(nextInItem.set.band))}`
       : undefined;
 
-  const unitReps = `${item.seconds ? 'seconds' : 'reps'}${item.perSide ? ' each side' : ''} · aim ${item.reps[0]}–${item.reps[1]}`;
+  const unitReps = `${item.seconds ? 'seconds' : 'reps'}${item.perSide ? ' each side' : ''} · ${x.set.kind === 'warmup' ? 'warm-up, keep it easy' : x.set.kind === 'calibration' ? 'stop with about 4 left' : `aim ${item.reps[0]}–${item.reps[1]}`}`;
 
   // ---- Rest view (§5.7): the timer, the question about the set just done, and the next set ----
   if (resting) {
@@ -411,7 +411,7 @@ export function WorkoutScreen({ nav, id }: { nav: Nav; id: string }) {
           {plates && (
             <div className="flex items-center justify-between">
               <Sleeve plates={plates.sleeve} added={plates.added} colors={gym.plates} />
-              <PlateChangeText off={plates.off} on={plates.on} />
+              <PlateChangeText off={plates.off} on={plates.on} empty={!plates.sleeve.length} />
             </div>
           )}
         </section>
@@ -434,7 +434,7 @@ export function WorkoutScreen({ nav, id }: { nav: Nav; id: string }) {
       {reserveQuestion}
       <KV k="Why">{item.reason}</KV>
       {note && <KV k="Set-up">{note}</KV>}
-      {x.set.kind === 'warmup' && nInKind === 1 && item.safety && (
+      {item.safety && !sets.some((r) => r.itemKey === item.key) && (
         <div className="flex gap-2.5 border-t border-rule bg-warn-soft px-2 py-2 text-[15px] leading-snug">
           <span className="label w-[70px] shrink-0 pt-0.5 text-[11px] text-warn">Safety</span>
           <span>
@@ -449,7 +449,7 @@ export function WorkoutScreen({ nav, id }: { nav: Nav; id: string }) {
         </KV>
       )}
 
-      <section className="my-1 space-y-1.5 border-y-2 border-ink pt-3 pb-2.5">
+      <section data-kind={x.set.kind} className="my-1 space-y-1.5 border-y-2 border-ink pt-3 pb-2.5">
         <div className="label flex items-baseline gap-2.5">
           <span className="self-center bg-ink px-[5px] pt-0.5 pb-px tracking-[0.04em] text-bg">{tag}</span>
           <span className="min-w-0 flex-1 truncate">
@@ -484,7 +484,7 @@ export function WorkoutScreen({ nav, id }: { nav: Nav; id: string }) {
         {plates && (
           <div className="flex items-center justify-between border-t border-rule pt-1">
             <Sleeve plates={plates.sleeve} added={plates.added} colors={gym.plates} />
-            <PlateChangeText off={plates.off} on={plates.on} />
+            <PlateChangeText off={plates.off} on={plates.on} empty={!plates.sleeve.length} />
           </div>
         )}
         {x.set.kind === 'warmup' && warm.length > 1 && (

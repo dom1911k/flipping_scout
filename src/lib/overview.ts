@@ -1,7 +1,7 @@
 import { lighterWeekDue, lowDay, nextInQueue, planLine, queueFrom, sameMusclesAsYesterday, weekDots, type DoneSession } from '../engine/queue';
 import { programme as programmeById, fill } from '../engine/programme';
 import { bestOf } from '../engine/strength';
-import { GAP } from '../engine/tuning';
+import { GAP, STALE_SESSION_HOURS } from '../engine/tuning';
 import type { Programme, SessionTemplate } from '../engine/types';
 import { addDays, dayKey, daysBetween } from './day';
 import { db, getMeta } from './db';
@@ -9,7 +9,7 @@ import { activeSession, type SessionRow } from './session';
 import { asDone, doneSessions, fillContext, getSettings, inLighterWeek, phaseLabel, reentryWeeksForGap, toHistory, trainingPhase, type TrainingSettings } from './training';
 
 /** A session left open this long is asked about next time: Finish it or Discard (§5.7). */
-export const STALE_MS = 3 * 60 * 60 * 1000;
+export const STALE_MS = STALE_SESSION_HOURS * 60 * 60 * 1000;
 
 export interface Overview {
   today: string;

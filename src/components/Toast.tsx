@@ -52,7 +52,8 @@ export function Toasts() {
       className={`fixed inset-x-0 z-50 mx-auto flex w-fit max-w-[92%] items-center gap-1 bg-ink text-center text-[15px] text-bg transition-opacity duration-300 ${
         t.undo ? 'py-1 pr-1 pl-4' : 'pointer-events-none px-4 py-2'
       } ${fading ? 'opacity-0' : 'opacity-100'}`}
-      style={{ bottom: 'calc(5.5rem + env(safe-area-inset-bottom))' }}
+      // Above the main buttons at the bottom (Done on the workout screen, + on Eat), never over them.
+      style={{ bottom: 'calc(10.5rem + env(safe-area-inset-bottom))' }}
     >
       <span className={t.undo ? 'py-1' : ''}>{t.text}</span>
       {t.undo && (
