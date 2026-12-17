@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- §6.2 long-pressing the app icon: Scan, Usual breakfast, Start workout. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="scan"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_scan"
+        android:shortcutShortLabel="@string/shortcut_scan"
+        android:shortcutLongLabel="@string/shortcut_scan">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="rack://scan"
+            android:targetClass="io.github.dom1911k.rack.MainActivity"
+            android:targetPackage="io.github.dom1911k.rack" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="usual_breakfast"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_breakfast"
+        android:shortcutShortLabel="@string/shortcut_breakfast"
+        android:shortcutLongLabel="@string/shortcut_breakfast">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="rack://usual-breakfast"
+            android:targetClass="io.github.dom1911k.rack.MainActivity"
+            android:targetPackage="io.github.dom1911k.rack" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="workout"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_workout"
+        android:shortcutShortLabel="@string/shortcut_workout"
+        android:shortcutLongLabel="@string/shortcut_workout">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="rack://workout"
+            android:targetClass="io.github.dom1911k.rack.MainActivity"
+            android:targetPackage="io.github.dom1911k.rack" />
+    </shortcut>
+</shortcuts>

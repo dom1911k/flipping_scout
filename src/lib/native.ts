@@ -101,7 +101,25 @@ export interface RackPlugin {
   scanBarcode(): Promise<ScanResult>;
   readLabel(): Promise<OcrResult>;
 
+  /** Meal reminders (§6.1): Android schedules them and keeps the answers until Rack opens. */
+  setReminders(o: {
+    meals: { id: string; name: string; time: string; main: boolean; usualWeekday: string; usualWeekend: string }[];
+    delayMin: number;
+    quietFrom: string;
+    quietTo: string;
+    maxPerDay: number;
+  }): Promise<void>;
+  setLogged(o: { day: string; meals: string[] }): Promise<void>;
+  takeReminderAnswers(): Promise<{ answers: { day: string; meal: string; answer: 'usual' | 'skipped'; at: number }[] }>;
+  /** A barcode scanned from the app icon's "Scan" shortcut before the app was ready. */
+  takeShortcutScan(): Promise<ScanResult & { pending?: boolean }>;
+
+  /** GET with Rack's own User-Agent, to Open Food Facts only. */
+  httpGet(o: { url: string }): Promise<{ status: number; text: string }>;
+
   addListener(event: 'timer', cb: (s: TimerState) => void): Promise<PluginListenerHandle>;
+  /** "Ate my usual" or "Skipped" was tapped in a notification while Rack is open. */
+  addListener(event: 'reminderAnswer', cb: () => void): Promise<PluginListenerHandle>;
 }
 
 export const Rack = registerPlugin<RackPlugin>('Rack');

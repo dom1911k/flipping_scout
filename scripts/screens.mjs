@@ -64,7 +64,17 @@ async function seed(page) {
     await page.clock.setFixedTime(at(d, '18:40'));
     await page.evaluate((t) => window.rackDemo.session(t), t);
   }
+  // Stage 2: food database, scanned packs, a pot, Cut, and each day's targets.
+  await page.evaluate(() => window.rackDemo.eatSetup('2026-12-02', '2026-12-16'));
 }
+
+/** Closes every open sheet. */
+const closeSheets = async (page) => {
+  for (let i = 0; i < 4 && (await page.getByRole('button', { name: 'Close' }).count()); i++) {
+    await page.getByRole('button', { name: 'Close' }).last().click();
+    await page.waitForTimeout(250);
+  }
+};
 
 try {
   for (const scheme of ['light', 'dark']) {
@@ -90,6 +100,28 @@ try {
       await ctx.close();
     }
 
+    // Three days well under: the too-little card. And Food data before the database is imported.
+    {
+      const ctx = await browser.newContext({ ...CTX, colorScheme: scheme });
+      await ctx.addInitScript(() => localStorage.setItem('rack.demo', '1'));
+      const page = await ctx.newPage();
+      await page.clock.setFixedTime(at('2026-12-13', '07:30'));
+      await page.goto(url);
+      await page.waitForFunction(() => window.rackDemo);
+      await page.evaluate(() => window.rackDemo.setup('2026-12-02'));
+      for (const [d, kg] of WEIGHTS) await page.evaluate(([d, kg]) => window.rackDemo.weigh(d, kg), [d, kg]);
+      for (const d of ['2026-12-13', '2026-12-14', '2026-12-15', '2026-12-16']) await page.evaluate((d) => window.rackDemo.food(d, { lunch: 'skipped', dinner: true }), d);
+      await page.evaluate(() => window.rackDemo.eatSetup('2026-12-13', '2026-12-16', { catalog: false }));
+      await page.clock.setFixedTime(at('2026-12-17', '12:10'));
+      await page.goto(url);
+      await page.waitForSelector('main h1');
+      await shots(page, 'today-too-little', scheme, 1);
+      await tap(page, 'Settings');
+      await tap(page, 'Food data');
+      await shots(page, 'food-data-empty', scheme, 2);
+      await ctx.close();
+    }
+
     const ctx = await browser.newContext({ ...CTX, colorScheme: scheme });
     await ctx.addInitScript(() => localStorage.setItem('rack.demo', '1'));
     const page = await ctx.newPage();
@@ -108,6 +140,41 @@ try {
     await tap(page, 'Ate it');
     await tap(page, 'Skipped');
     await page.waitForTimeout(4500);
+
+    // Lunchtime: lunch with its target and a scan button; tonight's dinner planned at noon.
+    await page.clock.setFixedTime(at('2026-12-17', '12:40'));
+    await page.evaluate(() => window.rackDemo.plan('2026-12-17', 'dinner', 'Korean beef and rice'));
+    await page.goto(url);
+    await page.waitForSelector('main h1');
+    await shots(page, 'today-midday', scheme, 1);
+    await tap(page, 'Eat');
+    await shots(page, 'eat-midday', scheme, 2);
+    // Search: rice raw and cooked, side by side.
+    await page.getByRole('button', { name: /^Add to/ }).click();
+    await tap(page, 'Search');
+    await page.getByPlaceholder('Reis, Skyr').fill('Reis');
+    await shots(page, 'eat-search', scheme, 1);
+    await page.getByRole('button', { name: /Reis poliert, roh/ }).first().click();
+    await page.waitForTimeout(300);
+    await page.locator('[role=dialog] input').last().fill('90');
+    await shots(page, 'eat-amount', scheme, 1);
+    await closeSheets(page);
+    // A pack scanned before: last time's amount first.
+    await page.getByRole('button', { name: 'Scan a pack' }).click();
+    await shots(page, 'eat-scan', scheme, 1);
+    await closeSheets(page);
+    // A barcode Open Food Facts doesn't know: read the label next.
+    await page.route(/openfoodfacts\.org/, (r) => r.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ status: 'failure', result: { id: 'product_not_found' } }) }));
+    await page.evaluate(() => (window.rackDemoScan = '4006381333931'));
+    await page.getByRole('button', { name: 'Scan a pack' }).click();
+    await shots(page, 'eat-label', scheme, 1);
+    await closeSheets(page);
+    await page.evaluate(() => delete window.rackDemoScan);
+    // A pot for three: the usual share first.
+    await page.getByRole('button', { name: /^Add to/ }).click();
+    await page.getByRole('button', { name: /^Tofu stir-fry/ }).first().click();
+    await shots(page, 'eat-pot', scheme, 1);
+    await closeSheets(page);
 
     // Late afternoon, before training: the session first, a snack hint, then the next meal.
     await page.clock.setFixedTime(at('2026-12-17', '13:05'));
@@ -197,12 +264,24 @@ try {
       ['meal-times', [/^Settings$/, /^Meal times/], 2],
       ['my-meals', [/^Settings$/, /^My meals/], 2],
       ['meal', [/^Settings$/, /^My meals/, /^Oats with skyr/], 1],
+      ['food-week', [/^Eat$/, /^This week/], 2],
+      ['targets', [/^Settings$/, /^Targets/], 3],
+      ['reminders', [/^Settings$/, /^Reminders/], 2],
+      ['food-data', [/^Settings$/, /^Food data/], 2],
+      ['meal-pot', [/^Settings$/, /^My meals/, /^Tofu stir-fry/], 2],
+      ['meal-template', [/^Settings$/, /^My meals/, /^Kimchi tuna rice/], 2],
     ]) {
       await page.goto(url);
       await page.waitForSelector('main h1');
       for (const label of steps) await tap(page, label);
       await shots(page, name, scheme, max);
     }
+
+    // Filling in a template: type the grams, the numbers follow.
+    await page.getByRole('button', { name: /^Rice/ }).first().click();
+    await page.locator('[role=dialog] input').first().fill('180');
+    await shots(page, 'meal-item', scheme, 1);
+    await closeSheets(page);
 
     // Saturday lunchtime: a rest day.
     await page.clock.setFixedTime(at('2026-12-19', '12:40'));

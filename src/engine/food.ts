@@ -19,10 +19,22 @@ export interface Anchor {
 /** The slot for snacks, drinks and alcohol (§6.1). */
 export const BETWEEN = 'between';
 
-export interface MealItem {
-  name: string;
+/** Carbs and fat travel along, one tap away (§6.5); only calories and protein are shown up front. */
+export interface Macros {
   kcal?: number;
   protein?: number;
+  carbs?: number;
+  fat?: number;
+}
+
+export interface MealItem extends Macros {
+  name: string;
+  /** Weighed items: the grams (or ml), the food they came from, and its numbers per 100 g. */
+  grams?: number;
+  foodId?: string;
+  per100?: Macros;
+  /** "raw/dry" or "cooked" (§6.3). */
+  prep?: 'raw' | 'cooked';
 }
 
 export type EntryKind = 'food' | 'skipped' | 'unknown';
@@ -37,12 +49,19 @@ export interface Entry {
   name?: string;
   kcal?: number;
   protein?: number;
+  carbs?: number;
+  fat?: number;
   /** A rough guess, shown with a small "~" (§6.2). */
   estimate?: boolean;
   items?: MealItem[];
-  /** Where it came from: usual meal, saved meal, rough guess, plain numbers. */
-  source?: 'usual' | 'saved' | 'rough' | 'numbers' | 'copy';
+  /** Where it came from: usual meal, saved meal, rough guess, plain numbers, a food, a copy. */
+  source?: 'usual' | 'saved' | 'rough' | 'numbers' | 'copy' | 'food';
   mealId?: string;
+  /** One food by weight: how much, and which food. */
+  grams?: number;
+  foodId?: string;
+  /** Filled in ahead (§6.2 planning): counts as missing until confirmed with one tap. */
+  planned?: boolean;
 }
 
 const minutes = (hhmm: string) => {
@@ -76,8 +95,9 @@ export interface Totals {
   missingKcal: number;
 }
 
+/** What was eaten. Planned meals don't count until they're confirmed. */
 export function totals(entries: Entry[]): Totals {
-  const food = entries.filter((e) => e.kind === 'food');
+  const food = entries.filter((e) => e.kind === 'food' && !e.planned);
   return {
     kcal: food.reduce((s, e) => s + (e.kcal ?? 0), 0),
     protein: food.reduce((s, e) => s + (e.protein ?? 0), 0),
@@ -93,7 +113,9 @@ export type DayStatus = 'complete' | 'partial' | 'open' | 'not-tracked';
  * as skipped. "Don't know" makes it partial. No entries at all: not tracked. Otherwise still
  * open, with the main meals that are missing. Only complete days count in averages.
  */
-export function dayStatus(anchors: Anchor[], entries: Entry[]): { status: DayStatus; missing: Anchor[] } {
+export function dayStatus(anchors: Anchor[], all: Entry[]): { status: DayStatus; missing: Anchor[] } {
+  // Planned meals I haven't confirmed count as missing (§6.2).
+  const entries = all.filter((e) => !e.planned);
   if (!entries.length) return { status: 'not-tracked', missing: anchors.filter((a) => a.main) };
   const missing = anchors.filter((a) => a.main && !entries.some((e) => e.meal === a.id));
   if (entries.some((e) => e.kind === 'unknown')) return { status: 'partial', missing };
@@ -124,9 +146,14 @@ export interface UsualMeal {
 }
 
 /** Sum of a meal's items. Unknown numbers stay unknown. */
-export function mealNumbers(items: MealItem[]): { kcal?: number; protein?: number } {
-  const sum = (k: 'kcal' | 'protein') => (items.some((i) => i[k] !== undefined) ? items.reduce((s, i) => s + (i[k] ?? 0), 0) : undefined);
-  return { kcal: sum('kcal'), protein: sum('protein') };
+export function mealNumbers(items: MealItem[]): Macros {
+  const sum = (k: keyof Macros) => (items.some((i) => i[k] !== undefined) ? Math.round(items.reduce((s, i) => s + (i[k] ?? 0), 0) * 10) / 10 : undefined);
+  const out: Macros = { kcal: sum('kcal'), protein: sum('protein') };
+  // Carbs and fat only when every item has them, so a sum is never quietly too low.
+  if (items.length && items.every((i) => i.carbs !== undefined)) out.carbs = sum('carbs');
+  if (items.length && items.every((i) => i.fat !== undefined)) out.fat = sum('fat');
+  if (out.kcal !== undefined) out.kcal = Math.round(out.kcal);
+  return out;
 }
 
 /** Saturday or Sunday (weeks start Monday). */
@@ -145,6 +172,13 @@ export interface SavedMeal {
   /** How often it was logged at each meal, to sort by what I usually eat at this time. */
   uses: Record<string, number>;
   lastUsed?: number;
+  /**
+   * §6.3 a pot I cook for two or three: the items are the whole pot, and each time I log my
+   * portion (servings, plate weight, or a share). `usualShare` is remembered and offered first.
+   */
+  pot?: { potG?: number; servings?: number; usualShare?: number };
+  /** Started from one of the empty templates (§6.3), not filled in yet. */
+  template?: boolean;
 }
 
 /** §6.2 "My meals, sorted by what I usually eat at this time". */

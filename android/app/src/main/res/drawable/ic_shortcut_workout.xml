@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- App icon shortcut: Start workout, the barbell. 48 dp, a paper circle with an ink drawing. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path android:fillColor="@color/paper" android:pathData="M24,2 A22,22 0 1,1 23.99,2 Z" />
+    <group android:translateX="12" android:translateY="12">
+        <path android:fillColor="@color/ink" android:pathData="M1,11 L23,11 L23,13 L1,13 Z" />
+        <path android:fillColor="@color/ink" android:pathData="M4,6 L7,6 L7,18 L4,18 Z" />
+        <path android:fillColor="@color/ink" android:pathData="M8,8 L10,8 L10,16 L8,16 Z" />
+        <path android:fillColor="@color/ink" android:pathData="M14,8 L16,8 L16,16 L14,16 Z" />
+        <path android:fillColor="@color/ink" android:pathData="M17,6 L20,6 L20,18 L17,18 Z" />
+    </group>
+</vector>

@@ -296,7 +296,7 @@ function StorageCard({ report }: { report: (s: string) => void }) {
     void (async () => {
       const kept = (await navigator.storage?.persist?.().catch(() => false)) ?? false;
       setKept(kept);
-      report(`Storage kept permanently: ${kept ? 'yes' : 'not confirmed'}.`);
+      report(`Storage: ${kept ? 'kept permanently' : 'normal app storage (the extra promise isn’t offered here)'}.`);
     })();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   if (kept === null) return null;
@@ -304,7 +304,9 @@ function StorageCard({ report }: { report: (s: string) => void }) {
     <Section label="Storage">
       <div className="flex items-start gap-3">
         <p className="flex-1 text-[16px] leading-relaxed">
-          {kept ? 'Android keeps Rack’s data permanently. It is only removed if you uninstall the app or clear its data.' : 'Android hasn’t confirmed it keeps Rack’s data permanently. The daily backup covers this; tell me if you see this on the phone.'}
+          {kept
+            ? 'Android keeps Rack’s data permanently. It is only removed if you uninstall the app or clear its data.'
+            : 'Rack’s data is in its own storage on the phone, which only goes if you uninstall Rack or clear its data. The extra “keep permanently” promise isn’t offered to apps like Rack, which is normal. The daily backup covers the rest. Nothing to do.'}
         </p>
       </div>
     </Section>

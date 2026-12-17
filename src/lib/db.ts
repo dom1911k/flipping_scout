@@ -67,10 +67,22 @@ export const SCHEMAS: Record<number, Record<string, string>> = {
     reviews: 'id, week',
     changes: 'id, at, kind',
   },
+  // Stage 2: the food database you import (public data, kept out of backups), and recent foods.
+  2: {
+    catalog: 'id',
+    foods: 'id, source, barcode, name, lastUsed',
+  },
 };
 
 export const SCHEMA_VERSION = Math.max(...Object.keys(SCHEMAS).map(Number));
-export const TABLES = Object.keys(SCHEMAS[SCHEMA_VERSION]);
+/** Every table, from all versions together. */
+export const TABLES = [...new Set(Object.values(SCHEMAS).flatMap((v) => Object.keys(v)))];
+/**
+ * Not in backups: the food database (7,000 foods of public data, about 1 MB), which can be
+ * imported again. Everything I logged keeps its own copy of the numbers anyway.
+ */
+export const LOCAL_ONLY = ['catalog'];
+export const BACKUP_TABLES = TABLES.filter((t) => !LOCAL_ONLY.includes(t));
 
 export type RackDB = Dexie & {
   meta: Table<Meta, string>;

@@ -10,9 +10,9 @@ The full description is in [`docs/SPEC.md`](docs/SPEC.md). The mock-ups are in
 | Stage | What | State |
 |---|---|---|
 | 0 | Foundation, look, phone tests, mock-ups | done |
-| 1a | Train | this build |
-| 1b | First eating and weighing | this build |
-| 2 | Eat | |
+| 1a | Train | done |
+| 1b | First eating and weighing | done |
+| 2 | Eat | this build |
 | 3 | Steer | |
 | 4 | AI helper | |
 | 5 | Look back | |
@@ -41,6 +41,13 @@ Then for every release:
 1. Repository → **Actions** → **Android release** → **Run workflow**.
 2. Type a version higher than the last one, e.g. `0.2.0`.
 3. After about 5 minutes the APK is on the **Releases** page, and the app offers the update.
+
+## Food database
+
+Search works offline from the German food database BLS 4.0 (Max Rubner-Institut, licence CC BY
+4.0). It can only be downloaded by hand, so it's imported once on the phone: download
+`BLS_4_0_Daten_2025_DE.xlsx` from https://doi.org/10.25826/Data20251217-134202-0, then
+**Settings → Food data → Choose the file**. Scanned packs come from Open Food Facts (ODbL).
 
 ## Restore a backup
 

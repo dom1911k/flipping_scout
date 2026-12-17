@@ -143,3 +143,8 @@ h3 {
     animation: none;
   }
 }
+
+/* Planned food on the day's bar: diagonal ink lines, so it reads as "not eaten yet" without colour. */
+.hatch {
+  background-image: repeating-linear-gradient(135deg, var(--color-ink) 0 1.5px, transparent 1.5px 5px);
+}

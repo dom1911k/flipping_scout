@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import Dexie from 'dexie';
 import { describe, expect, it } from 'vitest';
-import { openDb, SCHEMAS, TABLES } from './db';
+import { BACKUP_TABLES, openDb, SCHEMA_VERSION, SCHEMAS } from './db';
 import { exportAll, importAll, parseBackup, rowCount } from './backup';
 
 const SPEC_TABLES = `profile equipmentProfiles exercises exercisePrefs programmes sessions sets readiness
@@ -26,10 +26,10 @@ describe('database', () => {
     await v1.table('foodLog').add({ id: 'f1', day: '2026-12-16', meal: 'breakfast', kcal: 520 });
     v1.close();
 
-    // A pretend version 2: adds an index and changes a field on every row.
+    // A pretend next version: adds an index and changes a field on every row.
     const v2 = new Dexie(name);
-    v2.version(1).stores(SCHEMAS[1]);
-    v2.version(2)
+    for (const [v, schema] of Object.entries(SCHEMAS)) v2.version(Number(v)).stores(schema);
+    v2.version(SCHEMA_VERSION + 1)
       .stores({ weighIns: 'id, day, source' })
       .upgrade((tx) =>
         tx
@@ -44,6 +44,36 @@ describe('database', () => {
     expect(await v2.table('weighIns').where('source').equals('manual').count()).toBe(1);
     expect(await v2.table('foodLog').get('f1')).toMatchObject({ kcal: 520 });
     v2.close();
+  });
+});
+
+describe('version 2 (Stage 2)', () => {
+  it('a phone on version 1 keeps everything and gains the food database table', async () => {
+    const name = `v1to2-${++n}`;
+    const v1 = new Dexie(name);
+    v1.version(1).stores(SCHEMAS[1]);
+    await v1.table('foodLog').add({ id: 'f1', day: '2026-12-16', meal: 'lunch', kcal: 640 });
+    await v1.table('meals').add({ id: 'm1', name: 'Salmon rice', items: [] });
+    v1.close();
+    const v2 = openDb(name);
+    await v2.open();
+    expect(v2.verno).toBe(2);
+    expect(await v2.table('foodLog').get('f1')).toMatchObject({ kcal: 640 });
+    expect(await v2.table('meals').get('m1')).toMatchObject({ name: 'Salmon rice' });
+    await v2.table('catalog').put({ id: 'bls', foods: [] });
+    await v2.table('foods').put({ id: 'bls:C352000', source: 'bls', name: 'Reis', lastUsed: 5 });
+    expect(await v2.table('foods').orderBy('lastUsed').count()).toBe(1);
+    v2.close();
+  });
+
+  it('the imported food database stays out of backups, and a restore keeps it', async () => {
+    const a = fresh();
+    await a.table('catalog').put({ id: 'bls', foods: [['C352000', 'Reis', 'Rice', 347]] });
+    const backup = await exportAll(a);
+    expect(backup.tables.catalog).toBeUndefined();
+    expect(BACKUP_TABLES).not.toContain('catalog');
+    await importAll(a, backup);
+    expect(await a.table('catalog').get('bls')).toBeTruthy();
   });
 });
 
@@ -63,7 +93,7 @@ describe('backup and import', () => {
     const b = fresh(); // the new phone
     await b.table('weighIns').add({ id: 'old', day: '2020-01-01', kg: 99 }); // replaced, not merged
     await importAll(b, parseBackup(text));
-    for (const t of TABLES) {
+    for (const t of BACKUP_TABLES) {
       expect(await b.table(t).toArray(), t).toEqual(await a.table(t).toArray());
     }
     expect(rowCount(parseBackup(text))).toBe(5);

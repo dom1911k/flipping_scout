@@ -1,10 +1,11 @@
 import type { RackDB } from './db';
-import { SCHEMA_VERSION, TABLES } from './db';
+import { BACKUP_TABLES, SCHEMA_VERSION } from './db';
 
 /**
  * A backup is every table, as JSON, in one file. The same format is used for the automatic
  * daily backups, "Send backup" and the full export. The AI key is never in it (it lives in
- * the phone's keystore, not in the database).
+ * the phone's keystore, not in the database). The imported food database isn't in it either
+ * (see LOCAL_ONLY in db.ts).
  */
 export interface Backup {
   app: 'rack';
@@ -21,8 +22,8 @@ export interface Backup {
 
 export async function exportAll(d: RackDB, appVersion?: string, now = Date.now()): Promise<Backup> {
   const tables: Record<string, unknown[]> = {};
-  await d.transaction('r', TABLES.map((t) => d.table(t)), async () => {
-    for (const t of TABLES) tables[t] = await d.table(t).toArray();
+  await d.transaction('r', BACKUP_TABLES.map((t) => d.table(t)), async () => {
+    for (const t of BACKUP_TABLES) tables[t] = await d.table(t).toArray();
   });
   return { app: 'rack', format: 1, schema: SCHEMA_VERSION, exportedAt: now, appVersion, photos: false, tables };
 }
@@ -57,8 +58,8 @@ export const rowCount = (b: Backup) => Object.values(b.tables).reduce((n, rows) 
  * doesn't know (never happens with a parsed backup) are ignored.
  */
 export async function importAll(d: RackDB, b: Backup): Promise<void> {
-  await d.transaction('rw', TABLES.map((t) => d.table(t)), async () => {
-    for (const t of TABLES) {
+  await d.transaction('rw', BACKUP_TABLES.map((t) => d.table(t)), async () => {
+    for (const t of BACKUP_TABLES) {
       await d.table(t).clear();
       const rows = b.tables[t];
       if (rows?.length) await d.table(t).bulkAdd(rows);

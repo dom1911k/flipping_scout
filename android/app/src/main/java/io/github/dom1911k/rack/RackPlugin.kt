@@ -27,8 +27,6 @@ import com.getcapacitor.annotation.CapacitorPlugin
 import com.getcapacitor.annotation.Permission
 import com.getcapacitor.annotation.PermissionCallback
 import com.google.mlkit.common.MlKitException
-import com.google.mlkit.vision.barcode.common.Barcode
-import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.Text
@@ -200,27 +198,37 @@ class RackPlugin : Plugin() {
     @PluginMethod
     fun scanBarcode(call: PluginCall) {
         val t0 = SystemClock.elapsedRealtime()
-        val options = GmsBarcodeScannerOptions.Builder()
-            .setBarcodeFormats(Barcode.FORMAT_EAN_13, Barcode.FORMAT_EAN_8, Barcode.FORMAT_UPC_A, Barcode.FORMAT_UPC_E)
-            .enableAutoZoom()
-            .build()
-        GmsBarcodeScanning.getClient(activity, options).startScan()
+        GmsBarcodeScanning.getClient(activity, barcodeOptions()).startScan()
             .addOnSuccessListener { b ->
                 call.resolve(
-                    JSObject().put("value", b.rawValue ?: "").put("format", formatName(b.format)).put("ms", SystemClock.elapsedRealtime() - t0),
+                    JSObject().put("value", b.rawValue ?: "").put("format", barcodeFormatName(b.format)).put("ms", SystemClock.elapsedRealtime() - t0),
                 )
             }
             .addOnCanceledListener { call.resolve(JSObject().put("cancelled", true)) }
             .addOnFailureListener { e -> call.reject(friendly(e)) }
     }
 
-    private fun formatName(f: Int) = when (f) {
-        Barcode.FORMAT_EAN_13 -> "EAN_13"
-        Barcode.FORMAT_EAN_8 -> "EAN_8"
-        Barcode.FORMAT_UPC_A -> "UPC_A"
-        Barcode.FORMAT_UPC_E -> "UPC_E"
-        else -> "OTHER"
+    /** A barcode from the app icon's "Scan" (see ShortcutScan). Waits while the camera is open. */
+    @PluginMethod
+    fun takeShortcutScan(call: PluginCall) = ShortcutScan.take(call)
+
+    // ---- Meal reminders (§6.1) ----
+
+    @PluginMethod
+    fun setReminders(call: PluginCall) = background(call) {
+        MealReminders.configure(ctx, call.data)
+        JSObject()
     }
+
+    @PluginMethod
+    fun setLogged(call: PluginCall) = background(call) {
+        val meals = call.getArray("meals")?.toList<String>() ?: emptyList()
+        MealReminders.setLogged(ctx, call.getString("day") ?: "", meals)
+        JSObject()
+    }
+
+    @PluginMethod
+    fun takeReminderAnswers(call: PluginCall) = background(call) { JSObject().put("answers", MealReminders.takeAnswers(ctx)) }
 
     private fun friendly(e: Exception): String =
         if (e is MlKitException && e.errorCode == MlKitException.UNAVAILABLE) {
@@ -289,6 +297,33 @@ class RackPlugin : Plugin() {
         return out
     }
 
+    // ---- Open Food Facts (§6.4) ----
+
+    /**
+     * A GET with Rack's own User-Agent, which Open Food Facts asks for (a WebView can't set it).
+     * Only to Open Food Facts: nothing else needs the internet except updates.
+     */
+    @PluginMethod
+    fun httpGet(call: PluginCall) = background(call) {
+        val url = java.net.URL(call.getString("url") ?: throw IllegalArgumentException("No address"))
+        if (url.protocol != "https" || !(url.host == "openfoodfacts.org" || url.host.endsWith(".openfoodfacts.org"))) {
+            throw IllegalArgumentException("Only Open Food Facts")
+        }
+        val version = ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName ?: "dev"
+        val c = url.openConnection() as java.net.HttpURLConnection
+        c.connectTimeout = 8000
+        c.readTimeout = 12000
+        c.setRequestProperty("User-Agent", "Rack/$version (Android; +https://github.com/dom1911k/workoutapp)")
+        c.setRequestProperty("Accept", "application/json")
+        try {
+            val status = c.responseCode
+            val body = (if (status in 200..299) c.inputStream else c.errorStream)?.bufferedReader()?.use { it.readText() } ?: ""
+            JSObject().put("status", status).put("text", body)
+        } finally {
+            c.disconnect()
+        }
+    }
+
     // ---- Helpers ----
 
     private fun background(call: PluginCall, work: () -> JSObject) {
@@ -308,6 +343,12 @@ class RackPlugin : Plugin() {
         fun emitTimer(ctx: Context) {
             val p = instance?.get() ?: return
             p.notifyListeners("timer", JSObject.fromJSONObject(RestTimerStore.json(ctx)), true)
+        }
+
+        /** "Ate my usual" or "Skipped" was tapped in a notification while Rack is open. */
+        fun emitReminderAnswer() {
+            val p = instance?.get() ?: return
+            p.notifyListeners("reminderAnswer", JSObject(), false)
         }
     }
 }

@@ -1,7 +1,15 @@
 import { useState, type ReactNode } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import type { Nav } from '../App';
+import { ScanLine } from 'lucide-react';
 import { AddSheet, MissingCard, numbers, useFoodDay, UsualRow } from '../components/FoodSheets';
+import { FoodFlow } from '../components/FoodFlow';
+import { LowBody, useTooLittle } from '../components/EatCards';
+import { leftSentence, mealTargetText, useDayTargets } from '../components/Targets';
+import { toast } from '../components/Toast';
+import { dayPicture } from '../engine/targets';
+import { confirmPlanned, saveEntry } from '../lib/food';
+import { lightTap } from '../lib/haptics';
 import { Gear } from '../components/Gear';
 import { ActiveCard, OfferCards } from '../components/TrainCards';
 import { Button, Screen, Section, Skeleton } from '../components/ui';
@@ -45,9 +53,12 @@ export function TodayScreen({ nav, now: fixed }: { nav: Nav; now?: number }) {
   const f = useFoodDay(today);
   const y = useFoodDay(yesterday);
   const w = useWeight();
+  const tg = useDayTargets(today);
+  const low = useTooLittle(f?.anchors);
   const [add, setAdd] = useState<string | null>(null);
+  const [scan, setScan] = useState<string | null>(null);
   // Right after the day turns, the overview can still be yesterday's for a moment.
-  if (o === undefined || o.today !== today || !f || !y || !w) return <Screen title="Today" meta={todayLabel(now)} right={<Gear nav={nav} />}><Skeleton /></Screen>;
+  if (o === undefined || o.today !== today || !f || !y || !w || !tg || low === undefined) return <Screen title="Today" meta={todayLabel(now)} right={<Gear nav={nav} />}><Skeleton /></Screen>;
   if (!o) return null;
 
   const hour = new Date(now).getHours() + (afterMidnight(now) ? 24 : 0);
@@ -61,8 +72,10 @@ export function TodayScreen({ nav, now: fixed }: { nav: Nav; now?: number }) {
   } else {
     if (o.active) open.push({ key: 'stale', label: 'Open workout', body: () => <ActiveCard nav={nav} o={o} /> });
 
-    const logged = new Set(f.entries.map((e) => e.meal));
+    // Planned meals aren't eaten yet: they stay the next meal, with "Ate it" (§6.2).
+    const logged = new Set(f.entries.filter((e) => !e.planned).map((e) => e.meal));
     const t = totals(f.entries);
+    const picture = tg.t ? dayPicture(tg.t, f.anchors, f.entries, time) : undefined;
     const missingY = hour < WEIGH_IN_UNTIL_HOUR ? askAboutYesterday(y.anchors, y.entries) : [];
     const weighed = w.all.find((x) => x.day === today);
     const lastFood = f.entries.filter((e) => e.kind === 'food').pop()?.at;
@@ -88,20 +101,50 @@ export function TodayScreen({ nav, now: fixed }: { nav: Nav; now?: number }) {
     const mealCard = (id: string): Card => {
       const a = f.anchors.find((x) => x.id === id)!;
       const u = usualFor(f.usuals, id, today);
+      const planned = f.entries.filter((e) => e.meal === id && e.planned);
+      const ahead = picture?.ahead.find((x) => x.anchor.id === id);
+      // §10.1 midday: lunch with its target. Evening: what's left today, in one sentence.
+      const line = picture && tg.t ? (hour >= TODAY_HOURS.evening ? leftSentence(picture, tg.t) : ahead && !picture.comesInLow ? mealTargetText(ahead) : leftSentence(picture, tg.t)) : hour >= TODAY_HOURS.evening && (t.kcal > 0 || t.protein > 0) ? `So far today: ${numbers(t)}.` : undefined;
       return {
         key: `meal-${id}`,
         label: a.name,
         right: a.time,
-        body: (first) => u ? (
-          <UsualRow u={u} day={today} main={a.main} big={first} />
-        ) : (
+        body: (first) => (
           <div className="space-y-2">
-            {hour >= TODAY_HOURS.evening && (t.kcal > 0 || t.protein > 0) && <p className="text-[16px]">So far today: {numbers(t)}.</p>}
-            <div className="flex gap-2">
-              <Button big={first} kind={first ? 'primary' : 'solid'} className="flex-[2]" onClick={() => setAdd(id)}>
-                Add {a.name.toLowerCase()}
-              </Button>
-            </div>
+            {line && <p className="text-[16px] leading-snug">{line}</p>}
+            {planned.length > 0 ? (
+              <>
+                {planned.map((e) => (
+                  <p key={e.id} className="text-[17px] leading-snug">
+                    <b className="font-semibold">{e.name ?? 'Meal'}</b>
+                    <span className="block font-mono text-[13.5px] text-ink-soft">planned · {numbers(e)}</span>
+                  </p>
+                ))}
+                <Button
+                  big={first}
+                  kind={first ? 'primary' : 'solid'}
+                  className="w-full"
+                  onClick={async () => {
+                    lightTap();
+                    for (const e of planned) await confirmPlanned(e);
+                    toast(`${a.name} logged.`, { undo: () => void Promise.all(planned.map((e) => saveEntry(e))) });
+                  }}
+                >
+                  Ate it
+                </Button>
+              </>
+            ) : u ? (
+              <UsualRow u={u} day={today} main={a.main} big={first} />
+            ) : (
+              <div className="flex gap-2">
+                <Button big={first} kind={first ? 'primary' : 'solid'} className="flex-[2]" onClick={() => setAdd(id)}>
+                  Add {a.name.toLowerCase()}
+                </Button>
+                <Button big={first} kind="outline" className="flex-1" onClick={() => setScan(id)}>
+                  <ScanLine size={18} strokeWidth={1.8} aria-hidden /> Scan
+                </Button>
+              </div>
+            )}
           </div>
         ),
       };
@@ -117,13 +160,15 @@ export function TodayScreen({ nav, now: fixed }: { nav: Nav; now?: number }) {
       // Before training: the session comes first.
       if (beforeTraining) open.push(sessionCard);
       if (next) open.push(mealCard(next.id));
+      // §6.5 a real alert, right after the next meal.
+      if (low) open.push({ key: 'low', label: 'Eating too little', body: (first) => <LowBody anchors={f.anchors} low={low} first={first} /> });
       if (missingY.length) open.push({ key: 'missing', label: 'Yesterday', body: () => <MissingCard day={yesterday} missing={missingY} /> });
       if (!beforeTraining && o.plan.training && !o.trainedToday) open.push(sessionCard);
     }
 
     if (weighed) done.push(`Weighed in: ${fmtWeight(weighed.kg)} kg`);
     for (const a of f.anchors) {
-      const mine = f.entries.filter((e) => e.meal === a.id);
+      const mine = f.entries.filter((e) => e.meal === a.id && !e.planned);
       if (!mine.length) continue;
       const food = mine.filter((e) => e.kind === 'food');
       done.push(food.length ? `${a.name}: ${food.map((e) => e.name ?? 'food').join(', ')} · ${numbers(totals(food))}` : `${a.name}: ${mine[0].kind === 'skipped' ? 'skipped' : 'don’t know'}`);
@@ -170,6 +215,7 @@ export function TodayScreen({ nav, now: fixed }: { nav: Nav; now?: number }) {
         </Section>
       )}
       {add && <AddSheet day={today} meal={add} onClose={() => setAdd(null)} />}
+      {scan && <FoodFlow start="scan" target={{ kind: 'log', day: today, meal: scan, mealName: f.anchors.find((a) => a.id === scan)?.name ?? 'Meal' }} onClose={() => setScan(null)} />}
     </Screen>
   );
 }

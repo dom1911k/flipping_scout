@@ -24,7 +24,28 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <!-- Long-pressing the app icon: Scan, Usual breakfast, Start workout. -->
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
         </activity>
+
+        <!-- Meal reminders: the alarm going off, and "Ate my usual" / "Skipped" in the notification. -->
+        <receiver
+            android:name=".ReminderReceiver"
+            android:exported="false" />
+
+        <!-- Sets the meal reminders again after a restart, an update, or a change of time or time zone. -->
+        <receiver
+            android:name=".RescheduleReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
 
         <!-- The rest timer: keeps counting with the screen off, vibrates and chimes at the end. -->
         <service
@@ -66,7 +87,7 @@
 
     <!-- Permissions -->
 
-    <!-- Updates, and later barcode lookups and the optional AI helper. -->
+    <!-- Updates, barcode lookups (Open Food Facts), and later the optional AI helper. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- In-app updates: hand downloaded release APKs to the system installer. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
@@ -79,4 +100,6 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- A second alarm on the exact second the rest ends, in case Android pauses the first one. Granted at install for timer apps. -->
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <!-- Meal reminders are set again after the phone restarts. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 </manifest>

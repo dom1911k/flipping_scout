@@ -28,6 +28,10 @@ import { GymScreen, GymsScreen } from './screens/GymScreen';
 import { MeScreen, TrainingSettingsScreen } from './screens/TrainingSettingsScreen';
 import { MealTimesScreen, MealScreen, MealsScreen } from './screens/MealScreens';
 import { WeightScreen } from './screens/WeightScreen';
+import { EatingScreen, FoodDataScreen, FoodWeekScreen, RemindersScreen } from './screens/FoodScreens';
+import { onOpenRequest } from './lib/navBus';
+import { startReminders } from './lib/reminders';
+import { startShortcuts } from './lib/shortcuts';
 
 export type Tab = 'today' | 'train' | 'eat' | 'progress';
 export type Page =
@@ -50,7 +54,11 @@ export type Page =
   | 'mealTimes'
   | 'meals'
   | 'meal'
-  | 'weight';
+  | 'weight'
+  | 'foodWeek'
+  | 'foodData'
+  | 'eating'
+  | 'reminders';
 
 type Params = Record<string, string>;
 interface Entry {
@@ -88,8 +96,25 @@ export function App() {
     void navigator.storage?.persist?.().catch(() => undefined);
     // §5.7: if Android closed the app mid-session, reopen exactly where I was.
     void activeSession().then((s) => s && !s.past && Date.now() - s.touchedAt < STALE_MS && setStack([{ page: 'workout', params: { id: s.id } }]));
-    return startAutoBackup();
+    const stops = [startAutoBackup(), startReminders()];
+    return () => stops.forEach((s) => s());
   }, []);
+
+  // Pages opened from a sheet, a notification or an app icon shortcut (lib/navBus).
+  useEffect(
+    () =>
+      onOpenRequest((r) => {
+        if ('tab' in r) {
+          setStack(r.then ? [{ page: r.then as Page, params: {} }] : []);
+          setTab(r.tab);
+        } else {
+          scrolls.set(currentView.current, window.scrollY);
+          setStack((s) => [...s, { page: r.page as Page, params: r.params ?? {} }]);
+        }
+      }),
+    [],
+  );
+  useEffect(() => startShortcuts(), []);
 
   const top = stack[stack.length - 1];
   const page = top?.page;
@@ -174,8 +199,12 @@ export function App() {
   else if (page === 'me') content = <MeScreen nav={nav} />;
   else if (page === 'mealTimes') content = <MealTimesScreen nav={nav} />;
   else if (page === 'meals') content = <MealsScreen nav={nav} />;
-  else if (page === 'meal') content = <MealScreen nav={nav} id={p.id} usual={p.usual} />;
+  else if (page === 'meal') content = <MealScreen nav={nav} id={p.id} usual={p.usual} template={p.template} />;
   else if (page === 'weight') content = <WeightScreen nav={nav} />;
+  else if (page === 'foodWeek') content = <FoodWeekScreen nav={nav} />;
+  else if (page === 'foodData') content = <FoodDataScreen nav={nav} />;
+  else if (page === 'eating') content = <EatingScreen nav={nav} />;
+  else if (page === 'reminders') content = <RemindersScreen nav={nav} />;
   else if (tab === 'today') content = <TodayScreen nav={nav} />;
   else if (tab === 'train') content = <TrainScreen nav={nav} />;
   else if (tab === 'eat') content = <EatScreen nav={nav} />;

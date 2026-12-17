@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- App icon shortcut: Usual breakfast, a cup. 48 dp, a paper circle with an ink drawing. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path android:fillColor="@color/paper" android:pathData="M24,2 A22,22 0 1,1 23.99,2 Z" />
+    <group android:translateX="12" android:translateY="12">
+        <path android:fillColor="@color/ink" android:pathData="M3,8 L17,8 L17,15 C17,18.3 14.3,21 11,21 L9,21 C5.7,21 3,18.3 3,15 Z M5,10 L5,15 C5,17.2 6.8,19 9,19 L11,19 C13.2,19 15,17.2 15,15 L15,10 Z" />
+        <path android:fillColor="@color/ink" android:pathData="M17,10 L19,10 C20.7,10 22,11.3 22,13 C22,14.7 20.7,16 19,16 L17,16 L17,14 L19,14 C19.6,14 20,13.6 20,13 C20,12.4 19.6,12 19,12 L17,12 Z" />
+        <path android:fillColor="@color/ink" android:pathData="M7,2 L9,2 L9,6 L7,6 Z" />
+        <path android:fillColor="@color/ink" android:pathData="M11,3 L13,3 L13,6 L11,6 Z" />
+    </group>
+</vector>

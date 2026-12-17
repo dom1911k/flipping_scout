@@ -14,6 +14,7 @@ import { addDays, dayKey, daysBetween } from '../lib/day';
 import { db } from '../lib/db';
 import { clearPainStop, exerciseById, getProfile, getSettings, inLighterWeek, injuries, painStops, phaseLabel, saveProfile, saveSettings, trainingPhase, type Profile } from '../lib/training';
 import { dayName } from './HistoryScreen';
+import { retarget } from '../lib/targets';
 
 const area = (a: string) => AREAS.find((x) => x.id === a)?.name ?? a;
 
@@ -125,10 +126,10 @@ export function MeScreen({ nav }: { nav: Nav }) {
   const p = me ?? stored;
   const change = (next: Profile) => {
     setMe(next);
-    void saveProfile(next);
+    void saveProfile(next).then(() => retarget());
   };
   return (
-    <Screen title="You" subtitle="For the calorie estimate in a later version." onBack={nav.back}>
+    <Screen title="You" subtitle="For the calorie estimate. A change moves today’s targets only if nothing is logged yet, otherwise tomorrow’s." onBack={nav.back}>
       <Section>
         <NumberField label="Height" unit="cm" decimal={false} value={p.height} onChange={(height) => change({ ...p, height })} />
         <NumberField label="Born in" decimal={false} value={p.birthYear} onChange={(birthYear) => change({ ...p, birthYear })} />
