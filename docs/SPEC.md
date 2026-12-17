@@ -489,7 +489,7 @@ Use Dexie (IndexedDB) with versioned migrations. Suggested tables; improve them 
 
 ## 12. Technical setup
 
-Same stack as my other two apps, so you can reuse a lot: React 19, Vite, TypeScript, Tailwind 4, Capacitor 8, Dexie, lucide icons, Vitest. Kotlin only where Android needs it. App ID `io.github.dom1911k.rack` (confirmed on 16 December 2026; it can never change after the first install). Releases are signed with the Japan Quest key.
+Same stack as my other two apps, so you can reuse a lot: React 19, Vite, TypeScript, Tailwind 4, Capacitor 8, Dexie, lucide icons, Vitest. Kotlin only where Android needs it. App ID `io.github.dom1911k.rack` (confirmed on 16 December 2026; it can never change after the first install). Releases are signed with Rack’s own key, which I keep outside the repo.
 
 **Reuse from `dom1911k/Travel-quest-log`** (default branch), adapted:
 - `.github/workflows/ci.yml` and `android-release.yml` (signed APK as a GitHub Release, same signing key and secrets)

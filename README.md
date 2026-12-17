@@ -30,11 +30,11 @@ install updates. Never uninstall to update: that deletes your data.
 ## Make a release
 
 One-time setup: Android only installs an update signed with the same key as the installed app.
-Rack uses the same key as Japan Quest. Add these secrets to this repository (**Settings → Secrets
-and variables → Actions → New repository secret**), with the same values as in Japan Quest:
-`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD` and `ANDROID_KEY_ALIAS` (plus
-`ANDROID_KEY_PASSWORD` if you set one there). GitHub never shows a secret again, so the values
-come from where you keep `keystore-base64.txt` and the password.
+Rack has its own key (`rack-release.jks`, alias `rack`), kept outside this repository. Add two
+secrets to this repository (**Settings → Secrets and variables → Actions → New repository
+secret**): `ANDROID_KEYSTORE_BASE64` (the key file as base64 text) and `ANDROID_KEYSTORE_PASSWORD`.
+Keep the key file and its password somewhere safe for good: without them, no update can be
+installed over the app, and GitHub never shows a secret again.
 
 Then for every release:
 
