@@ -1,0 +1,13 @@
+// Used by CI and the release build. Maven Central sometimes answers "too many requests" to
+// GitHub's machines, which fails the build for no reason of ours. Google keeps an official copy
+// of Maven Central, so look there first; everything else still comes from where it always did.
+def mirrorFirst = { repos ->
+    def r = repos.maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }
+    repos.remove(r)
+    repos.addFirst(r)
+}
+settingsEvaluated { s -> mirrorFirst(s.pluginManagement.repositories) }
+allprojects {
+    buildscript { mirrorFirst(repositories) }
+    mirrorFirst(repositories)
+}

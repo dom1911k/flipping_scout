@@ -37,5 +37,6 @@ jobs:
       - name: Kotlin unit tests and Android debug build
         working-directory: android
         run: |
+          mkdir -p ~/.gradle/init.d && cp ../.github/gradle-mirror.gradle ~/.gradle/init.d/
           chmod +x gradlew
           ./gradlew --no-daemon testDebugUnitTest assembleDebug
