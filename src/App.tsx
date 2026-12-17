@@ -11,11 +11,45 @@ import { Toasts } from './components/Toast';
 import { ConfirmHost } from './components/Confirm';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { closeTopSheet } from './components/Sheet';
+import { useLiveQuery } from 'dexie-react-hooks';
 import { startAutoBackup } from './lib/autoBackup';
+import { getMeta } from './lib/db';
 import { useSystemTheme } from './lib/theme';
+import { QuickStart } from './screens/QuickStart';
+import { WorkoutScreen } from './screens/WorkoutScreen';
+import { StartScreen } from './screens/StartScreen';
+import { EndScreen } from './screens/EndScreen';
+import { HistoryScreen, SessionScreen, LogPastScreen } from './screens/HistoryScreen';
+import { ExerciseScreen, ExercisesScreen } from './screens/ExercisesScreen';
+import { RecordsScreen } from './screens/RecordsScreen';
+import { GymScreen, GymsScreen } from './screens/GymScreen';
+import { MeScreen, TrainingSettingsScreen } from './screens/TrainingSettingsScreen';
+import { MealTimesScreen, MealScreen, MealsScreen, DayScreen } from './screens/MealScreens';
+import { WeightScreen } from './screens/WeightScreen';
 
 export type Tab = 'today' | 'train' | 'eat' | 'progress';
-export type Page = 'settings' | 'data' | 'phoneTests';
+export type Page =
+  | 'settings'
+  | 'data'
+  | 'phoneTests'
+  | 'start'
+  | 'workout'
+  | 'end'
+  | 'history'
+  | 'session'
+  | 'logPast'
+  | 'exercises'
+  | 'exercise'
+  | 'records'
+  | 'gyms'
+  | 'gym'
+  | 'trainingSettings'
+  | 'me'
+  | 'mealTimes'
+  | 'meals'
+  | 'meal'
+  | 'day'
+  | 'weight';
 
 type Params = Record<string, string>;
 interface Entry {
@@ -25,6 +59,8 @@ interface Entry {
 
 export interface Nav {
   open: (p: Page, params?: Params) => void;
+  /** Opens a page in place of the current one (start → workout → end), so back skips it. */
+  replace: (p: Page, params?: Params) => void;
   back: () => void;
   tab: (t: Tab) => void;
 }
@@ -68,6 +104,7 @@ export function App() {
       scrolls.set(currentView.current, window.scrollY);
       setStack((s) => [...s, { page: p, params }]);
     },
+    replace: (p, params = {}) => setStack((s) => [...s.slice(0, -1), { page: p, params }]),
     back: goBack,
     tab: (t) => {
       setStack([]);
@@ -101,10 +138,42 @@ export function App() {
     };
   }, []);
 
+  const setupDone = useLiveQuery(() => getMeta('setupDone', false), []);
+  if (setupDone === undefined) return null;
+  if (!setupDone)
+    return (
+      <div className="min-h-full">
+        <ErrorBoundary screen="quickStart" onHome={() => setFresh((n) => n + 1)}>
+          <QuickStart nav={{ ...nav, tab: (t) => (setStack([]), setTab(t)) }} />
+        </ErrorBoundary>
+        <Toasts />
+        <ConfirmHost />
+      </div>
+    );
+
+  const p = top?.params ?? {};
   let content;
   if (page === 'settings') content = <SettingsScreen nav={nav} />;
   else if (page === 'data') content = <DataScreen nav={nav} />;
   else if (page === 'phoneTests') content = <PhoneTestsScreen nav={nav} />;
+  else if (page === 'start') content = <StartScreen nav={nav} t={p.t} />;
+  else if (page === 'workout') content = <WorkoutScreen nav={nav} id={p.id} />;
+  else if (page === 'end') content = <EndScreen nav={nav} id={p.id} />;
+  else if (page === 'history') content = <HistoryScreen nav={nav} />;
+  else if (page === 'session') content = <SessionScreen nav={nav} id={p.id} />;
+  else if (page === 'logPast') content = <LogPastScreen nav={nav} />;
+  else if (page === 'exercises') content = <ExercisesScreen nav={nav} week={p.week} />;
+  else if (page === 'exercise') content = <ExerciseScreen nav={nav} id={p.id} />;
+  else if (page === 'records') content = <RecordsScreen nav={nav} />;
+  else if (page === 'gyms') content = <GymsScreen nav={nav} />;
+  else if (page === 'gym') content = <GymScreen nav={nav} id={p.id} />;
+  else if (page === 'trainingSettings') content = <TrainingSettingsScreen nav={nav} />;
+  else if (page === 'me') content = <MeScreen nav={nav} />;
+  else if (page === 'mealTimes') content = <MealTimesScreen nav={nav} />;
+  else if (page === 'meals') content = <MealsScreen nav={nav} />;
+  else if (page === 'meal') content = <MealScreen nav={nav} id={p.id} usual={p.usual} />;
+  else if (page === 'day') content = <DayScreen nav={nav} day={p.day} />;
+  else if (page === 'weight') content = <WeightScreen nav={nav} />;
   else if (tab === 'today') content = <TodayScreen nav={nav} />;
   else if (tab === 'train') content = <TrainScreen nav={nav} />;
   else if (tab === 'eat') content = <EatScreen nav={nav} />;
@@ -126,7 +195,7 @@ export function App() {
       </main>
       <Toasts />
       <ConfirmHost />
-      <nav className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t-2 border-ink bg-bg">
+      {page !== 'workout' && <nav className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t-2 border-ink bg-bg">
         <div className="mx-auto flex max-w-xl">
           {TABS.map(({ id, label }) => {
             const active = tab === id && !page;
@@ -143,7 +212,7 @@ export function App() {
             );
           })}
         </div>
-      </nav>
+      </nav>}
     </div>
   );
 }

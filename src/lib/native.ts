@@ -80,6 +80,8 @@ export interface OcrResult {
 
 export interface RackPlugin {
   systemDark(): Promise<{ dark: boolean }>;
+  /** Keeps the screen on while true (the workout screen). */
+  keepAwake(o: { on: boolean }): Promise<void>;
 
   writeBackup(o: { text: string; kind: 'daily' | 'before-restore'; day: string; keep: number }): Promise<BackupInfo>;
   backups(): Promise<BackupInfo>;

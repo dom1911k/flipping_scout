@@ -12,6 +12,7 @@ import android.os.Build
 import android.os.SystemClock
 import android.provider.DocumentsContract
 import android.provider.MediaStore
+import android.view.WindowManager
 import androidx.activity.result.ActivityResult
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.FileProvider
@@ -51,6 +52,18 @@ class RackPlugin : Plugin() {
     fun systemDark(call: PluginCall) {
         val night = ctx.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
         call.resolve(JSObject().put("dark", night == Configuration.UI_MODE_NIGHT_YES))
+    }
+
+    /** §5.7: the screen stays on during a workout. */
+    @PluginMethod
+    fun keepAwake(call: PluginCall) {
+        val on = call.getBoolean("on") ?: false
+        val window = activity?.window ?: return call.resolve()
+        activity.runOnUiThread {
+            if (on) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            call.resolve()
+        }
     }
 
     // ---- Backups ----
