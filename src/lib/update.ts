@@ -4,7 +4,7 @@ import { App } from '@capacitor/app';
 import { Capacitor, registerPlugin, type PluginListenerHandle } from '@capacitor/core';
 
 /** Where releases come from. If the repository is renamed, GitHub forwards the old name. */
-export const REPO = 'dom1911k/flipping_scout';
+export const REPO = 'dom1911k/workoutapp';
 const LAST_CHECK = 'rack.updateLastCheck';
 const SKIPPED = 'rack.updateSkipped';
 // While the app is still being built, look for a new version every time it is opened or comes
